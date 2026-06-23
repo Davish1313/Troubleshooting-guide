@@ -1,0 +1,3007 @@
+<!DOCTYPE html>
+<html lang="es" id="htmlTag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva de Troubleshooting IT</title>
+    <style>
+        :root {
+            --bg-body: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 100%);
+            --bg-surface: rgba(255, 255, 255, 0.03);
+            --bg-input: rgba(255, 255, 255, 0.05);
+            --bg-header: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 153, 255, 0.15));
+            --bg-header-hover: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 153, 255, 0.25));
+            --color-text: #e0e0e0;
+            --color-text-secondary: #888;
+            --color-text-muted: #ccc;
+            --color-input: #fff;
+            --color-btn: #ccc;
+            --color-btn-hover: #00d4ff;
+            --color-border: rgba(0, 212, 255, 0.2);
+            --color-item-border: rgba(255, 255, 255, 0.05);
+        }
+
+        .light-mode {
+            --bg-body: linear-gradient(135deg, #f0f2f5 0%, #e8ecf1 100%);
+            --bg-surface: rgba(0, 0, 0, 0.02);
+            --bg-input: rgba(0, 0, 0, 0.04);
+            --bg-header: linear-gradient(135deg, rgba(0, 212, 255, 0.08), rgba(0, 153, 255, 0.08));
+            --bg-header-hover: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 153, 255, 0.15));
+            --color-text: #333;
+            --color-text-secondary: #666;
+            --color-text-muted: #555;
+            --color-input: #222;
+            --color-btn: #666;
+            --color-btn-hover: #0099ff;
+            --color-border: rgba(0, 153, 255, 0.3);
+            --color-item-border: rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-body);
+            color: var(--color-text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: var(--color-text-secondary);
+            font-size: 1.1em;
+        }
+
+        .search-box {
+            margin: 30px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #searchInput {
+            padding: 12px 20px;
+            border: 2px solid #00d4ff;
+            background: var(--bg-input);
+            color: var(--color-input);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            background: rgba(0, 212, 255, 0.08);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .platform-filter {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #444;
+            background: var(--bg-input);
+            color: var(--color-btn);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        .filter-btn.active {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+        }
+
+        .filter-btn:hover {
+            border-color: #00d4ff;
+            color: var(--color-btn-hover);
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .category {
+            background: var(--bg-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .category:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.1);
+        }
+
+        .category-header {
+            padding: 16px 20px;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--color-border);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .category-header:hover {
+            background: var(--bg-header-hover);
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s ease;
+            font-size: 1.2em;
+        }
+
+        .category.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .category.expanded .items {
+            max-height: 2000px;
+        }
+
+        .item {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--color-item-border);
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #00d4ff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .item-question:hover {
+            color: #00e6ff;
+        }
+
+        .item-arrow {
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .item.active .item-arrow {
+            transform: rotate(90deg);
+        }
+
+        .item-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .item.active .item-answer {
+            max-height: 500px;
+        }
+
+        .answer-content {
+            padding: 12px 0 0 0;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: var(--color-text-muted);
+        }
+
+        .answer-content ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .answer-content li {
+            padding: 6px 0 6px 24px;
+            position: relative;
+        }
+
+        .answer-content li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .platform-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-right: 6px;
+            margin-bottom: 8px;
+        }
+
+        .platform-badge.windows { background: rgba(0, 120, 215, 0.3); color: #0078d7; }
+        .platform-badge.macos { background: rgba(160, 160, 160, 0.3); color: #a0a0a0; }
+        .platform-badge.ios { background: rgba(255, 159, 64, 0.3); color: #ff9f40; }
+        .platform-badge.jamf { background: rgba(255, 193, 7, 0.3); color: #ffc107; }
+        .platform-badge.linux { background: rgba(240, 173, 78, 0.3); color: #f0ad4e; }
+        .platform-badge.docker { background: rgba(13, 183, 237, 0.3); color: #0db7ed; }
+        .platform-badge.kubernetes { background: rgba(50, 116, 229, 0.3); color: #326ce5; }
+
+        .level-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            font-weight: 700;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        .level-badge.l1 { background: rgba(0, 200, 83, 0.3); color: #00c853; }
+        .level-badge.l2 { background: rgba(255, 193, 7, 0.3); color: #ffc107; }
+        .level-badge.l3 { background: rgba(255, 82, 82, 0.3); color: #ff5252; }
+
+        .lang-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .theme-btn {
+            padding: 6px 10px;
+            border: 2px solid #444;
+            background: var(--bg-input);
+            color: var(--color-btn);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            line-height: 1;
+            margin-left: 4px;
+        }
+
+        .theme-btn:hover {
+            border-color: #00d4ff;
+            color: var(--color-btn-hover);
+        }
+
+        .lang-btn {
+            padding: 6px 14px;
+            border: 2px solid #444;
+            background: var(--bg-input);
+            color: var(--color-btn);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .lang-btn.active {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.15);
+            color: #00d4ff;
+        }
+
+        .lang-btn:hover {
+            border-color: #00d4ff;
+            color: var(--color-btn-hover);
+        }
+
+        .level-filter {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-secondary);
+            font-size: 1.1em;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats {
+            text-align: center;
+            color: var(--color-text-secondary);
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .categories {
+                grid-template-columns: 1fr;
+            }
+
+            .platform-filter {
+                flex-direction: column;
+            }
+
+            .filter-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔧 Guía de Troubleshooting IT</h1>
+            <p id="headerSubtitle">Soluciones rápidas para problemas comunes</p>
+            <div class="lang-toggle">
+                <span id="langLabel" style="color:var(--color-text-secondary);font-size:0.9em;">Idioma:</span>
+                <button class="lang-btn active" data-lang="es" id="langEs">ES</button>
+                <button class="lang-btn" data-lang="en" id="langEn">EN</button>
+                <button class="theme-btn" id="themeToggle" title="Toggle dark/light mode">🌙</button>
+            </div>
+        </header>
+
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Buscar por palabra clave (ej: email, teams, azure)..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="platform-filter">
+            <button class="filter-btn active" data-platform="all">Todas</button>
+            <button class="filter-btn" data-platform="windows">Windows</button>
+            <button class="filter-btn" data-platform="macos">macOS</button>
+            <button class="filter-btn" data-platform="ios">iOS</button>
+            <button class="filter-btn" data-platform="jamf">JAMF</button>
+            <button class="filter-btn" data-platform="linux">Linux</button>
+            <button class="filter-btn" data-platform="docker">Docker</button>
+            <button class="filter-btn" data-platform="kubernetes">K8s</button>
+        </div>
+
+        <div class="level-filter">
+            <button class="filter-btn active" data-level="all" id="levelAllBtn">Todos</button>
+            <button class="filter-btn" data-level="L1">L1</button>
+            <button class="filter-btn" data-level="L2">L2</button>
+            <button class="filter-btn" data-level="L3">L3</button>
+        </div>
+
+        <div class="stats">
+            <span id="resultStats">Mostrando todos los elementos</span>
+        </div>
+
+        <div class="categories" id="categoriesContainer"></div>
+        <div id="noResults" class="no-results" style="display: none;">
+            No se encontraron resultados. Intenta otra búsqueda.
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            'Email & Outlook': {
+                platform: 'windows',
+                color: '#00d4ff',
+                items: [
+                    {
+                        q_es: 'Usuario no recibe emails?',
+                        q_en: 'User not receiving emails?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar cuota de buzón y filtros de spam/junk',
+                            'Ejecutar Message Trace en M365 Admin Center',
+                            'Verificar registros MX si email externo afectado',
+                            'Revisar configuración del perfil Outlook'
+                        ],
+                        a_en: [
+                            'Check mailbox quota and spam/junk filters',
+                            'Run Message Trace in M365 Admin Center',
+                            'Verify MX records if external email is affected',
+                            'Review Outlook profile configuration'
+                        ]
+                    },
+                    {
+                        q_es: 'Buzón lleno, no puede enviar emails?',
+                        q_en: 'Mailbox full, cannot send emails?',
+                        level: 'L1',
+                        a_es: [
+                            'Guiar usuario a eliminar/archivar emails antiguos',
+                            'Aumentar cuota de buzón en M365 si política lo permite',
+                            'Habilitar Online Archive si disponible',
+                            'Vaciar Deleted Items y Recoverable Items'
+                        ],
+                        a_en: [
+                            'Guide user to delete/archive old emails',
+                            'Increase mailbox quota in M365 if policy allows',
+                            'Enable Online Archive if available',
+                            'Empty Deleted Items and Recoverable Items'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuario eliminó emails accidentalmente?',
+                        q_en: 'User accidentally deleted emails?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar Deleted Items → Recoverable Items (Ctrl+Shift+V)',
+                            'Usar M365 Content Search/eDiscovery para recuperación',
+                            'En local: usar Restore-RecoverableItems PowerShell',
+                            'Verificar retención (Litigation Hold / Retention Policy) no purgó correos',
+                            'Prevenir: habilitar dumpster v2, retention policies, educar usuarios'
+                        ],
+                        a_en: [
+                            'Check Deleted Items → Recoverable Items (Ctrl+Shift+V)',
+                            'Use M365 Content Search/eDiscovery for recovery',
+                            'On-prem: use Restore-RecoverableItems PowerShell',
+                            'Verify retention (Litigation Hold / Retention Policy) has not purged emails',
+                            'Prevent: enable dumpster v2, retention policies, user education'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo crear un buzón compartido?',
+                        q_en: 'How to create a shared mailbox?',
+                        level: 'L2',
+                        a_es: [
+                            'M365 Admin → Teams & Groups → Shared Mailboxes → Add',
+                            'Asignar Full Access o Send As permissions',
+                            'Los miembros pueden agregarlo directamente en Outlook (auto-mapping)',
+                            'Si auto-mapping no funciona: agregar manualmente File → Account Settings',
+                            'No requiere licencia propia si < 50GB; convertir buzón usuario a shared si deja empresa'
+                        ],
+                        a_en: [
+                            'M365 Admin → Teams & Groups → Shared Mailboxes → Add',
+                            'Assign Full Access or Send As permissions',
+                            'Members can add it directly in Outlook (auto-mapping)',
+                            'If auto-mapping fails: add manually File → Account Settings',
+                            'No license needed if < 50GB; convert user mailbox to shared when they leave'
+                        ]
+                    },
+                    {
+                        q_es: 'Outlook dañado pero OWA funciona?',
+                        q_en: 'Outlook broken but OWA works?',
+                        level: 'L2',
+                        a_es: [
+                            'Crear nuevo perfil Outlook',
+                            'Verificar registros Autodiscover DNS',
+                            'Revisar bloqueos de firewall/proxy para tráfico Outlook',
+                            'Ejecutar herramienta diagnóstica Microsoft SaRA'
+                        ],
+                        a_en: [
+                            'Create a new Outlook profile',
+                            'Verify Autodiscover DNS records',
+                            'Check firewall/proxy blocks for Outlook traffic',
+                            'Run Microsoft SaRA diagnostic tool'
+                        ]
+                    }
+                ]
+            },
+            'MFA & Azure AD': {
+                platform: 'windows',
+                color: '#ff6b6b',
+                items: [
+                    {
+                        q_es: 'Usuario perdió teléfono, no puede completar MFA?',
+                        q_en: 'User lost phone, cannot complete MFA?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar identidad del usuario via manager/ID',
+                            'En Azure AD: remover métodos MFA actuales',
+                            'Ayudar usuario a registrarse en nuevo dispositivo',
+                            'Re-habilitar MFA inmediatamente después'
+                        ],
+                        a_en: [
+                            'Verify user identity via manager/ID',
+                            'In Azure AD: remove current MFA methods',
+                            'Help user register on new device',
+                            'Re-enable MFA immediately after'
+                        ]
+                    },
+                    {
+                        q_es: 'Fallos de inicio de sesión en Azure AD?',
+                        q_en: 'Azure AD sign-in failures?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar Azure AD Sign-in Logs para códigos de error',
+                            'Causas: Conditional Access, MFA no completado, cuenta deshabilitada',
+                            'Verificar VPN es correcta',
+                            'Revisar configuración SSPR'
+                        ],
+                        a_en: [
+                            'Check Azure AD Sign-in Logs for error codes',
+                            'Causes: Conditional Access, incomplete MFA, disabled account',
+                            'Verify VPN is correct',
+                            'Review SSPR configuration'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuario no sincroniza con Azure AD?',
+                        q_en: 'User not syncing with Azure AD?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar estado de sincronización en Azure AD Connect',
+                            'Ejecutar: Start-ADSyncSyncCycle -PolicyType Delta',
+                            'Revisar errores en Azure AD Connect Health Portal',
+                            'Verificar sufijo UPN coincide con dominio verificado'
+                        ],
+                        a_en: [
+                            'Check sync status in Azure AD Connect',
+                            'Run: Start-ADSyncSyncCycle -PolicyType Delta',
+                            'Review errors in Azure AD Connect Health Portal',
+                            'Verify UPN suffix matches verified domain'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo resetear MFA para un usuario?',
+                        q_en: 'How to reset MFA for a user?',
+                        level: 'L2',
+                        a_es: [
+                            'Azure AD → User → Authentication Methods',
+                            'Eliminar métodos MFA existentes',
+                            'Usuario será solicitado re-registrarse en próximo login',
+                            '¡Siempre verificar identidad del usuario primero!'
+                        ],
+                        a_en: [
+                            'Azure AD → User → Authentication Methods',
+                            'Remove existing MFA methods',
+                            'User will be prompted to re-register on next login',
+                            'Always verify user identity first!'
+                        ]
+                    },
+                    {
+                        q_es: '"Access Denied" en apps Azure?',
+                        q_en: '"Access Denied" in Azure apps?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar usuario está asignado a app en Enterprise Apps',
+                            'Revisar políticas de Conditional Access',
+                            'Verificar membresías de grupos y permisos de scope',
+                            'Revisar sign-in logs para error detallado'
+                        ],
+                        a_en: [
+                            'Verify user is assigned to app in Enterprise Apps',
+                            'Review Conditional Access policies',
+                            'Check group memberships and scope permissions',
+                            'Review sign-in logs for detailed error'
+                        ]
+                    }
+                ]
+            },
+            'Network & Connectivity': {
+                platform: 'windows',
+                color: '#00d4ff',
+                items: [
+                    {
+                        q_es: 'Usuario no puede acceder a internet?',
+                        q_en: 'User cannot access the internet?',
+                        level: 'L1',
+                        a_es: [
+                            'Ejecutar: ipconfig /all → confirmar dirección IP válida',
+                            'Hacer ping a gateway → 8.8.8.8 → google.com para aislar fallo',
+                            'Limpiar DNS: ipconfig /flushdns',
+                            'Resetear stack TCP/IP si es necesario'
+                        ],
+                        a_en: [
+                            'Run: ipconfig /all → confirm valid IP address',
+                            'Ping gateway → 8.8.8.8 → google.com to isolate failure',
+                            'Flush DNS: ipconfig /flushdns',
+                            'Reset TCP/IP stack if necessary'
+                        ]
+                    },
+                    {
+                        q_es: 'Problemas de resolución DNS?',
+                        q_en: 'DNS resolution issues?',
+                        level: 'L2',
+                        a_es: [
+                            'Ejecutar: nslookup domain.com',
+                            'Verificar IP del servidor DNS en ipconfig',
+                            'Probar con DNS público: 8.8.8.8',
+                            'Verificar servidor DNS por zonas mal configuradas'
+                        ],
+                        a_en: [
+                            'Run: nslookup domain.com',
+                            'Verify DNS server IP in ipconfig',
+                            'Test with public DNS: 8.8.8.8',
+                            'Check DNS server for misconfigured zones'
+                        ]
+                    },
+                    {
+                        q_es: 'Impresora no alcanzable en red?',
+                        q_en: 'Printer unreachable on network?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar cable de red conectado o impresora en Wi-Fi correcto',
+                             'Hacer ping a dirección IP de la impresora',
+                             'Confirmar DHCP no ha reasignado IP de impresora',
+                            'Verificar puertos 9100/631 abiertos (sin bloqueo firewall)',
+                            'Reiniciar print spooler; reinstalar driver si es necesario'
+                        ],
+                        a_en: [
+                            'Check network cable connected or printer on correct Wi-Fi',
+                             'Ping printer IP address',
+                             'Confirm DHCP hasn\'t reassigned printer IP',
+                            'Verify ports 9100/631 are open (no firewall block)',
+                            'Restart print spooler; reinstall driver if needed'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo identificar problema de conectividad?',
+                        q_en: 'How to identify connectivity issues?',
+                        level: 'L2',
+                        a_es: [
+                            'Usar: ping, tracert, pathping para encontrar hop fallido',
+                            'Revisar logs del switch/router para errores/drops',
+                            'Probar con cable diferente o puerto diferente',
+                            'Usar Wireshark para análisis profundo de paquetes'
+                        ],
+                        a_en: [
+                            'Use ping, tracert, pathping to find failed hop',
+                            'Check switch/router logs for errors/drops',
+                            'Try different cable or port',
+                            'Use Wireshark for deep packet analysis'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuarios no pueden acceder a sitio web específico?',
+                        q_en: 'Users cannot access a specific website?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar scope: ¿1 usuario o todos?',
+                            'Probar en modo incógnito, limpiar DNS',
+                            'Intentar con IP del sitio directamente para bypass DNS',
+                            'Verificar configuración proxy/firewall/web filtering'
+                        ],
+                        a_en: [
+                            'Check scope: 1 user or everyone?',
+                            'Try incognito mode, flush DNS',
+                            'Try site IP directly to bypass DNS',
+                            'Check proxy/firewall/web filtering configuration'
+                        ]
+                    }
+                ]
+            },
+            'Firewall & VPN': {
+                platform: 'windows',
+                color: '#ff69b4',
+                items: [
+                    {
+                        q_es: 'Usuario remoto no puede conectar a VPN?',
+                        q_en: 'Remote user cannot connect to VPN?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar credenciales y cuenta no bloqueada',
+                            'Confirmar versión de cliente VPN y gateway correcto',
+                            'Probar internet del usuario primero (acceder a sitio web)',
+                            'Revisar logs del gateway VPN para códigos de error'
+                        ],
+                        a_en: [
+                            'Verify credentials and account is not locked',
+                            'Confirm VPN client version and correct gateway',
+                            'Test user\'s internet first (access a website)',
+                            'Check VPN gateway logs for error codes'
+                        ]
+                    },
+                    {
+                        q_es: 'App necesita excepción firewall — info requerida?',
+                        q_en: 'App needs firewall exception — info required?',
+                        level: 'L2',
+                        a_es: [
+                            'Nombre de aplicación, IP/subnet origen, IP/subnet destino',
+                            'Protocolo (TCP/UDP) y números de puerto',
+                            'Justificación de negocio + aprobación manager',
+                            'Duración: permanente o temporal'
+                        ],
+                        a_en: [
+                            'App name, source IP/subnet, destination IP/subnet',
+                            'Protocol (TCP/UDP) and port numbers',
+                            'Business justification + manager approval',
+                            'Duration: permanent or temporary'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuarios no acceden servidor después de cambio firewall?',
+                        q_en: 'Users cannot access server after firewall change?',
+                        level: 'L2',
+                        a_es: [
+                            'Revisar cambio vs configuración previa',
+                            'Verificar orden de reglas — las reglas se procesan top-down',
+                            'Probar desde subnet afectada',
+                            'Deshacer si es necesario, luego reaplicar con cuidado'
+                        ],
+                        a_en: [
+                            'Review change vs previous configuration',
+                            'Verify rule order — rules are processed top-down',
+                            'Test from affected subnet',
+                            'Undo if needed, then reapply carefully'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo configurar port forwarding?',
+                        q_en: 'How to configure port forwarding?',
+                        level: 'L2',
+                        a_es: [
+                            'Acceder panel admin firewall/router',
+                            'Crear regla NAT: puerto externo → IP interna + puerto',
+                            'Seleccionar protocolo (TCP/UDP)',
+                            'Guardar y probar desde red externa'
+                        ],
+                        a_en: [
+                            'Access firewall/router admin panel',
+                            'Create NAT rule: external port → internal IP + port',
+                            'Select protocol (TCP/UDP)',
+                            'Save and test from external network'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo verificar que regla firewall funciona?',
+                        q_en: 'How to verify a firewall rule is working?',
+                        level: 'L2',
+                        a_es: [
+                            'Usar packet capture (Wireshark/tcpdump)',
+                            'Probar puerto con: Test-NetConnection en PowerShell',
+                            'Verificar contadores de hits de regla firewall',
+                            'Revisar logs allow/deny del firewall'
+                        ],
+                        a_en: [
+                            'Use packet capture (Wireshark/tcpdump)',
+                            'Test port with: Test-NetConnection in PowerShell',
+                            'Check firewall rule hit counters',
+                            'Review firewall allow/deny logs'
+                        ]
+                    }
+                ]
+            },
+            'Servers & Infrastructure': {
+                platform: 'windows',
+                color: '#ffa500',
+                items: [
+                    {
+                        q_es: 'Servidor muy lento?',
+                        q_en: 'Server very slow?',
+                        level: 'L2',
+                        a_es: [
+                            'Task Manager/Resource Monitor: verificar CPU, RAM, disk I/O',
+                            'Revisar Event Logs por errores',
+                            'Revisar malware o procesos no autorizados',
+                            'Verificar asignación de recursos si es virtual'
+                        ],
+                        a_en: [
+                            'Task Manager/Resource Monitor: check CPU, RAM, disk I/O',
+                            'Review Event Logs for errors',
+                            'Check for malware or unauthorized processes',
+                            'Verify resource allocation if virtual'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuarios no pueden acceder file server?',
+                        q_en: 'Users cannot access file server?',
+                        level: 'L2',
+                        a_es: [
+                            'Hacer ping por IP luego por hostname',
+                            'Confirmar Server service y DNS están corriendo',
+                            'Verificar disponibilidad puerto SMB 445',
+                            'Revisar permisos share & NTFS'
+                        ],
+                        a_en: [
+                            'Ping by IP then by hostname',
+                            'Confirm Server service and DNS are running',
+                            'Verify SMB port 445 availability',
+                            'Check share & NTFS permissions'
+                        ]
+                    },
+                    {
+                        q_es: 'Servicio Windows detenido?',
+                        q_en: 'Windows service stopped?',
+                        level: 'L1',
+                        a_es: [
+                            'Abrir Services.msc → intentar iniciar servicio',
+                            'Revisar Event Logs por razón del fallo',
+                            'Verificar credenciales de la cuenta de servicio (no expiradas)',
+                            'Revisar dependencias de servicios (servicio padre puede haber fallado)'
+                        ],
+                        a_en: [
+                            'Open Services.msc → try to start service',
+                            'Review Event Logs for failure reason',
+                            'Verify service account credentials (not expired)',
+                            'Check service dependencies (parent service may have failed)'
+                        ]
+                    },
+                    {
+                        q_es: 'Servidor no alcanzable en red?',
+                        q_en: 'Server unreachable on network?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar conexiones físicas y power',
+                            'Hacer ping por IP luego por hostname',
+                            'Verificar estado del puerto del switch',
+                            'Usar out-of-band access (iLO/iDRAC) si disponible'
+                        ],
+                        a_en: [
+                            'Check physical connections and power',
+                            'Ping by IP then by hostname',
+                            'Check switch port status',
+                            'Use out-of-band access (iLO/iDRAC) if available'
+                        ]
+                    },
+                    {
+                        q_es: 'Disco del servidor lleno?',
+                        q_en: 'Server disk full?',
+                        level: 'L2',
+                        a_es: [
+                            'Usar WinDirStat/TreeSize para encontrar archivos grandes',
+                            'Limpiar temp files, logs, Windows Update cache',
+                            'Mover datos a otro volumen o agregar disco',
+                            'Configurar alertas de espacio disco para el futuro'
+                        ],
+                        a_en: [
+                            'Use WinDirStat/TreeSize to find large files',
+                            'Clean temp files, logs, Windows Update cache',
+                            'Move data to another volume or add disk',
+                            'Set up disk space alerts for the future'
+                        ]
+                    }
+                ]
+            },
+            'Microsoft Teams': {
+                platform: 'windows',
+                color: '#ffc107',
+                items: [
+                    {
+                        q_es: 'Usuario no puede unirse a reuniones Teams?',
+                        q_en: 'User cannot join Teams meetings?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar Teams client actualizado y usuario licenciado',
+                            'Probar vía navegador para aislar problema del cliente',
+                            'Verificar firewall permite UDP 3478-3481',
+                            'Limpiar caché de Teams e intentar de nuevo'
+                        ],
+                        a_en: [
+                            'Verify Teams client is updated and user is licensed',
+                            'Try via browser to isolate client issue',
+                            'Verify firewall allows UDP 3478-3481',
+                            'Clear Teams cache and try again'
+                        ]
+                    },
+                    {
+                        q_es: 'Teams corriendo muy lento?',
+                        q_en: 'Teams running very slow?',
+                        level: 'L1',
+                        a_es: [
+                            'Limpiar caché: %AppData%\\Microsoft\\Teams',
+                            'Verificar CPU/RAM y latencia de red',
+                            'Deshabilitar aceleración GPU (máquinas viejas)',
+                            'Actualizar Teams y Windows'
+                        ],
+                        a_en: [
+                            'Clear cache: %AppData%\\Microsoft\\Teams',
+                            'Check CPU/RAM and network latency',
+                            'Disable GPU acceleration (older machines)',
+                            'Update Teams and Windows'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuario no puede compartir pantalla?',
+                        q_en: 'User cannot share screen?',
+                        level: 'L1',
+                        a_es: [
+                            'Windows: Settings → Privacy → Screen Recording → allow Teams',
+                            'Mac: System Prefs → Security → Screen Recording',
+                            'Verificar política de reuniones en Teams Admin Center',
+                            'Asegurar Teams está actualizado'
+                        ],
+                        a_en: [
+                            'Windows: Settings → Privacy → Screen Recording → allow Teams',
+                            'Mac: System Prefs → Security → Screen Recording',
+                            'Check meeting policies in Teams Admin Center',
+                            'Ensure Teams is updated'
+                        ]
+                    },
+                    {
+                        q_es: 'Problemas de login en Teams?',
+                        q_en: 'Teams login issues?',
+                        level: 'L1',
+                        a_es: [
+                            'Limpiar credenciales: Windows Credential Manager',
+                            'Limpiar carpetas caché de Teams',
+                            'Verificar licencia en M365 Admin',
+                            'Revisar Azure AD Sign-in logs para bloqueos de CA'
+                        ],
+                        a_en: [
+                            'Clear credentials: Windows Credential Manager',
+                            'Clear Teams cache folders',
+                            'Verify license in M365 Admin',
+                            'Review Azure AD Sign-in logs for CA blocks'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuario no puede acceder a canal Teams?',
+                        q_en: 'User cannot access Teams channel?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar si canal es Private/Shared - usuario puede no ser miembro',
+                            'Revisar configuración de membresía en Teams Admin',
+                            'Re-agregar usuario si fue removido',
+                            'Verificar si canal está archived o eliminado'
+                        ],
+                        a_en: [
+                            'Check if channel is Private/Shared - user may not be a member',
+                            'Review membership settings in Teams Admin',
+                            'Re-add user if removed',
+                            'Check if channel is archived or deleted'
+                        ]
+                    }
+                ]
+            },
+            'Backup & Recovery': {
+                platform: 'windows',
+                color: '#00ff88',
+                items: [
+                    {
+                        q_es: 'Backup job falló overnight?',
+                        q_en: 'Backup job failed overnight?',
+                        level: 'L2',
+                        a_es: [
+                            'Revisar logs del software de backup por código de error',
+                            'Verificar destino de storage es accesible y tiene espacio',
+                            'Confirmar agente/servicio de backup está corriendo',
+                            'Re-ejecutar job y monitorear; escalar si persiste'
+                        ],
+                        a_en: [
+                            'Review backup software logs for error code',
+                            'Verify storage target is accessible and has space',
+                            'Confirm backup agent/service is running',
+                            'Re-run job and monitor; escalate if persistent'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuario necesita archivo restaurado de backup?',
+                        q_en: 'User needs file restored from backup?',
+                        level: 'L2',
+                        a_es: [
+                            'Confirmar: ruta archivo, nombre, fecha/versión requerida',
+                            'Restaurar a ubicación staging primero — verificar integridad',
+                            'Copiar a target, confirmar con usuario',
+                            'Documentar request de restauración'
+                        ],
+                        a_en: [
+                            'Confirm: file path, name, required date/version',
+                            'Restore to staging location first — verify integrity',
+                            'Copy to target, confirm with user',
+                            'Document restoration request'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo verificar backups son exitosos?',
+                        q_en: 'How to verify backups are successful?',
+                        level: 'L2',
+                        a_es: [
+                            'Revisar backup logs/reports diariamente',
+                            'Realizar test restores periódicos',
+                            'Configurar alertas por email para jobs fallidos',
+                            'Verificar estado de copia offsite/cloud'
+                        ],
+                        a_en: [
+                            'Review backup logs/reports daily',
+                            'Perform periodic test restores',
+                            'Set up email alerts for failed jobs',
+                            'Verify offsite/cloud copy status'
+                        ]
+                    },
+                    {
+                        q_es: 'Storage de backup lleno?',
+                        q_en: 'Backup storage full?',
+                        level: 'L2',
+                        a_es: [
+                            'Identificar qué backup sets consumen más espacio',
+                            'Eliminar sets expirados según política de retención',
+                            'Agregar o expandir capacidad de storage',
+                            'Configurar alertas de capacidad para prevenir recurrencia'
+                        ],
+                        a_en: [
+                            'Identify which backup sets consume the most space',
+                            'Remove expired sets per retention policy',
+                            'Add or expand storage capacity',
+                            'Set up capacity alerts to prevent recurrence'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo hacer test de restauración de backup?',
+                        q_en: 'How to perform a backup restore test?',
+                        level: 'L3',
+                        a_es: [
+                            'Restaurar backup reciente a ambiente aislado de testing',
+                            'Verificar datos completos y accesibles',
+                            'Documentar tiempo tomado (valida RTO)',
+                            'Registrar resultados; repetir quarterly mínimo'
+                        ],
+                        a_en: [
+                            'Restore recent backup to isolated testing environment',
+                            'Verify data is complete and accessible',
+                            'Document time taken (validates RTO)',
+                            'Record results; repeat minimum quarterly'
+                        ]
+                    }
+                ]
+            },
+            'SharePoint': {
+                platform: 'windows',
+                color: '#9c27b0',
+                items: [
+                    {
+                        q_es: 'Usuario no puede acceder sitio SharePoint?',
+                        q_en: 'User cannot access SharePoint site?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar usuario tiene SharePoint/M365 Group access',
+                            'Revisar permisos del sitio SharePoint',
+                            'Confirmar cuenta activa y licenciada',
+                            'Probar en navegador privado para descartar credenciales cacheadas'
+                        ],
+                        a_en: [
+                            'Verify user has SharePoint/M365 Group access',
+                            'Review SharePoint site permissions',
+                            'Confirm account is active and licensed',
+                            'Test in private browser to rule out cached credentials'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo otorgar acceso a documento library?',
+                        q_en: 'How to grant access to a document library?',
+                        level: 'L2',
+                        a_es: [
+                            'Library → Settings → Permissions → Break inheritance',
+                            'Agregar usuario/grupo: Read, Contribute, o Full Control',
+                            'O agregar usuario a M365 Group para acceso más amplio',
+                            'Usar SharePoint Admin Center → Libraries → Manage Access para batch',
+                            'Para acceso externo: usar Sharing links (Anyone / People in org / Specific)'
+                        ],
+                        a_en: [
+                            'Library → Settings → Permissions → Break inheritance',
+                            'Add user/group: Read, Contribute, or Full Control',
+                            'Or add user to M365 Group for broader access',
+                            'Use SharePoint Admin Center → Libraries → Manage Access for batch operations',
+                            'For external access: use Sharing links (Anyone / People in org / Specific)'
+                        ]
+                    },
+                    {
+                        q_es: 'Archivo subido a SharePoint desapareció?',
+                        q_en: 'File uploaded to SharePoint disappeared?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar Recycle Bin (primera y segunda etapa)',
+                            'Revisar version history del documento',
+                            'Revisar audit logs en M365 Compliance Center',
+                            'Admins: usar SharePoint Admin Center para restauraciones del sitio'
+                        ],
+                        a_en: [
+                            'Check Recycle Bin (first and second stage)',
+                            'Review document version history',
+                            'Check audit logs in M365 Compliance Center',
+                            'Admins: use SharePoint Admin Center for site restorations'
+                        ]
+                    },
+                    {
+                        q_es: 'SharePoint rendimiento muy lento?',
+                        q_en: 'SharePoint performance very slow?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar M365 Service Health dashboard primero',
+                            'Listas >5000 items sin columnas indexadas = lento',
+                            'Limpiar caché del navegador, probar en red diferente',
+                            'Revisar custom scripts/add-ons pesados'
+                        ],
+                        a_en: [
+                            'Check M365 Service Health dashboard first',
+                            'Lists >5000 items without indexed columns = slow',
+                            'Clear browser cache, test on different network',
+                            'Review heavy custom scripts/add-ons'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo restaurar archivo borrado de SharePoint?',
+                        q_en: 'How to restore a deleted SharePoint file?',
+                        level: 'L1',
+                        a_es: [
+                            'Dentro 93 días: restaurar desde SharePoint Recycle Bin',
+                            'Si vaciado: usar site collection recycle bin de segundo nivel',
+                            'Admins: usar SharePoint Admin Center para restauraciones del sitio',
+                            'Revisar Version History si archivo fue sobrescrito no borrado',
+                            'Si usuario eliminado: restaurar usuario en M365 Admin antes de recuperar archivos'
+                        ],
+                        a_en: [
+                            'Within 93 days: restore from SharePoint Recycle Bin',
+                            'If emptied: use second-stage site collection recycle bin',
+                            'Admins: use SharePoint Admin Center for site restorations',
+                            'Check Version History if file was overwritten not deleted',
+                            'If user deleted: restore user in M365 Admin before recovering files'
+                        ]
+                    }
+                ]
+            },
+            'Communication & Customer Service': {
+                platform: 'windows',
+                color: '#4CAF50',
+                items: [
+                    {
+                        q_es: 'Explicar problema técnico a usuario no técnico?',
+                        q_en: 'Explain technical issue to non-technical user?',
+                        level: 'L1',
+                        a_es: [
+                            'Evitar jerga técnica — usar lenguaje plano y analogías',
+                            'Enfocarse en impacto y qué se va a hacer para arreglarlo',
+                            'Verificar comprensión haciendo preguntas',
+                            'Dar seguimiento por escrito con resumen breve'
+                        ],
+                        a_en: [
+                            'Avoid technical jargon — use plain language and analogies',
+                            'Focus on impact and what will be done to fix it',
+                            'Verify understanding by asking questions',
+                            'Follow up in writing with a brief summary'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo manejar cliente enojado?',
+                        q_en: 'How to handle an angry client?',
+                        level: 'L1',
+                        a_es: [
+                            'Mantener calma, dejar que hable sin interrumpir',
+                            'Reconocer frustración: "Entiendo que esto es frustrante"',
+                            'Enfocarse en qué SÍ se puede hacer — no en limitaciones',
+                            'Dar plan claro y dar seguimiento después de resolución'
+                        ],
+                        a_en: [
+                            'Stay calm, let them speak without interrupting',
+                            'Acknowledge frustration: "I understand this is frustrating"',
+                            'Focus on what CAN be done — not limitations',
+                            'Give clear plan and follow up after resolution'
+                        ]
+                    },
+                    {
+                        q_es: 'Status updates durante incidente mayor?',
+                        q_en: 'Status updates during major incident?',
+                        level: 'L2',
+                        a_es: [
+                            'Enviar updates cada 30 min via canal acordado',
+                            'Incluir: qué está impactado, qué se está haciendo, ETA, próximo update',
+                            'Usar lenguaje amigable para usuario — sin jerga técnica',
+                            'Publicar resumen de resolución cuando servicio se restaura'
+                        ],
+                        a_en: [
+                            'Send updates every 30 min via agreed channel',
+                            'Include: what\'s impacted, what\'s being done, ETA, next update',
+                            'Use user-friendly language — no technical jargon',
+                            'Post resolution summary when service is restored'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo comunicar un mantenimiento planeado?',
+                        q_en: 'How to communicate planned maintenance?',
+                        level: 'L2',
+                        a_es: [
+                            'Notificar al menos 5 días hábiles antes',
+                            'Incluir: fecha, hora, duración, qué no estará disponible',
+                            'Enviar recordatorio el día anterior',
+                            'Enviar all-clear cuando servicios restaurados'
+                        ],
+                        a_en: [
+                            'Notify at least 5 business days in advance',
+                            'Include: date, time, duration, what won\'t be available',
+                            'Send reminder the day before',
+                            'Send all-clear when services are restored'
+                        ]
+                    },
+                    {
+                        q_es: 'Manejar expectativas cuando arreglo toma tiempo?',
+                        q_en: 'Manage expectations when fix takes time?',
+                        level: 'L1',
+                        a_es: [
+                            'Ser transparente — nunca over-prometer',
+                            'Dar timeline realista y explicar por qué toma tiempo',
+                            'Ofrecer workaround si disponible',
+                            'Fijar tiempo específico de próximo update y cumplirlo'
+                        ],
+                        a_en: [
+                            'Be transparent — never over-promise',
+                            'Give realistic timeline and explain why it takes time',
+                            'Offer workaround if available',
+                            'Set specific next update time and meet it'
+                        ]
+                    }
+                ]
+            },
+            'Prioritisation & Service Management': {
+                platform: 'windows',
+                color: '#ff6b6b',
+                items: [
+                    {
+                        q_es: 'Problema VIP durante reunión crítica?',
+                        q_en: 'VIP issue during critical meeting?',
+                        level: 'L1',
+                        a_es: [
+                            'Responder inmediatamente — reconocer dentro de minutos',
+                            'Escalar a P1/Critical priority',
+                            'Ofrecer workaround (cambiar dispositivo, usar teléfono)',
+                            'Actualizar VIP cada pocos minutos; RCA completo después'
+                        ],
+                        a_en: [
+                            'Respond immediately — acknowledge within minutes',
+                            'Escalate to P1/Critical priority',
+                            'Offer workaround (switch device, use phone)',
+                            'Update VIP every few minutes; full RCA after'
+                        ]
+                    },
+                    {
+                        q_es: 'Múltiples tickets high-priority?',
+                        q_en: 'Multiple high-priority tickets?',
+                        level: 'L2',
+                        a_es: [
+                            'Evaluar: impacto, urgencia, usuarios afectados, deadline SLA',
+                            'Manejar quick wins primero para reducir cola',
+                            'Comunicar delays a stakeholders proactivamente',
+                            'Escalar tickets fuera de expertise'
+                        ],
+                        a_en: [
+                            'Assess: impact, urgency, affected users, SLA deadline',
+                            'Handle quick wins first to reduce queue',
+                            'Communicate delays to stakeholders proactively',
+                            'Escalate tickets outside expertise'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuario infeliz con soporte?',
+                        q_en: 'User unhappy with support?',
+                        level: 'L1',
+                        a_es: [
+                            'Reconocer frustración — no ser defensivo',
+                            'Disculparse y asumir responsabilidad',
+                            'Dar plan claro con timelines realistas',
+                            'Dar seguimiento después de resolución para asegurar satisfacción'
+                        ],
+                        a_en: [
+                            'Acknowledge frustration — don\'t be defensive',
+                            'Apologize and take responsibility',
+                            'Give clear plan with realistic timelines',
+                            'Follow up after resolution to ensure satisfaction'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo documentar troubleshooting en ticket?',
+                        q_en: 'How to document troubleshooting in a ticket?',
+                        level: 'L1',
+                        a_es: [
+                            'Escribir cronológicamente: problema→checked→encontrado→pasos→resultado',
+                            'Incluir mensajes de error, comandos, screenshots',
+                            'Anotar items pendientes/follow-ups',
+                            'Ser conciso pero completo para handover'
+                        ],
+                        a_en: [
+                            'Write chronologically: problem→checked→found→steps→result',
+                            'Include error messages, commands, screenshots',
+                            'Note pending items/follow-ups',
+                            'Be concise but complete for handover'
+                        ]
+                    },
+                    {
+                        q_es: 'Ticket asignado sin info suficiente?',
+                        q_en: 'Ticket assigned without enough info?',
+                        level: 'L1',
+                        a_es: [
+                            'Contactar solicitante rápido por info faltante',
+                            'Preguntar: device name, error message, cuándo empezó',
+                            'Actualizar ticket con info recolectada',
+                            'Fijar follow-up task si usuario no disponible inmediatamente'
+                        ],
+                        a_en: [
+                            'Quickly contact requester for missing info',
+                            'Ask: device name, error message, when it started',
+                            'Update ticket with gathered info',
+                            'Set follow-up task if user is not immediately available'
+                        ]
+                    }
+                ]
+            },
+            'macOS': {
+                platform: 'macos',
+                color: '#888888',
+                items: [
+                    {
+                        q_es: 'macOS: Usuario no puede conectar a Wi-Fi corporativo?',
+                        q_en: 'macOS: User cannot connect to corporate Wi-Fi?',
+                        level: 'L1',
+                        a_es: [
+                            'Forget network → reconnect y re-enter credenciales',
+                            'Verificar certificado de red (Profile/MDM actualizado)',
+                            'Resetear TCP/IP: System Settings → Network → Reset',
+                            'Revisar logs: /var/log/wifi.log'
+                        ],
+                        a_en: [
+                            'Forget network → reconnect and re-enter credentials',
+                            'Verify network certificate (Profile/MDM updated)',
+                            'Reset TCP/IP: System Settings → Network → Reset',
+                            'Check logs: /var/log/wifi.log'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: Aplicación dice "no puede ser abierta porque desarrollador no verificado"?',
+                        q_en: 'macOS: App says "cannot be opened because developer is unverified"?',
+                        level: 'L1',
+                        a_es: [
+                            'Right-click app → Open → click Open en popup de seguridad',
+                            'O: System Settings → Security → Allow app abierta',
+                            'Si problema persiste, verificar firma digital de app',
+                            'Revisar si versión firmada correctamente (corp apps)'
+                        ],
+                        a_en: [
+                            'Right-click app → Open → click Open in security popup',
+                            'Or: System Settings → Security → Allow app anyway',
+                            'If issue persists, verify app digital signature',
+                            'Check if version is properly signed (corp apps)'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: Computadora muy lenta?',
+                        q_en: 'macOS: Computer very slow?',
+                        level: 'L1',
+                        a_es: [
+                            'Abrir Activity Monitor → ordenar por CPU/Memory',
+                            'Revisar procesos sospechosos (uso > 50%)',
+                            'Verificar espacio disco disponible (About This Mac)',
+                            'Actualizar macOS y aplicaciones'
+                        ],
+                        a_en: [
+                            'Open Activity Monitor → sort by CPU/Memory',
+                            'Check suspicious processes (usage > 50%)',
+                            'Verify available disk space (About This Mac)',
+                            'Update macOS and applications'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: Contraseña expirada, no puede login?',
+                        q_en: 'macOS: Password expired, cannot login?',
+                        level: 'L1',
+                        a_es: [
+                            'Si enlazado a AD: resetear pwd via web portal',
+                            'Usar cuenta local temporalmente si disponible',
+                            'Ejecutar: dsconfigad -show | grep Admin para status AD',
+                            'Contactar admin para resincronización si es necesario'
+                        ],
+                        a_en: [
+                            'If bound to AD: reset password via web portal',
+                            'Use local account temporarily if available',
+                            'Run: dsconfigad -show | grep Admin for AD status',
+                            'Contact admin for resync if needed'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: Cómo instalar certificado de red?',
+                        q_en: 'macOS: How to install a network certificate?',
+                        level: 'L1',
+                        a_es: [
+                            'Descargar .cer o recibir via email',
+                            'Double-click → Keychain Access abre automáticamente',
+                            'Ingresar contraseña de admin si pide',
+                            'Usar Jamf o MDM para distribución a fleet'
+                        ],
+                        a_en: [
+                            'Download .cer or receive via email',
+                            'Double-click → Keychain Access opens automatically',
+                            'Enter admin password if prompted',
+                            'Use Jamf or MDM for fleet distribution'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: FileVault bloqueado — no puede iniciar sesión?',
+                        q_en: 'macOS: FileVault locked — cannot log in?',
+                        level: 'L2',
+                        a_es: [
+                            'Usar FileVault Recovery Key (almacenado en Jamf/AD)',
+                            'Si no hay recovery key: boot en Recovery Mode → Disk Utility → Unlock',
+                            'Revisar en Jamf: dispositivo → Management → FileVault key',
+                            'Si todo falla: re-instalar macOS y restaurar desde Time Machine'
+                        ],
+                        a_en: [
+                            'Use FileVault Recovery Key (stored in Jamf/AD)',
+                            'If no recovery key: boot into Recovery Mode → Disk Utility → Unlock',
+                            'Check in Jamf: device → Management → FileVault key',
+                            'If all fails: reinstall macOS and restore from Time Machine'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: SSO/Kerberos falla — no puede autenticar con dominio?',
+                        q_en: 'macOS: SSO/Kerberos fails — cannot authenticate with domain?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar: System Settings → Privacy → Kerberos extension habilitada',
+                            'Confirmar time sync: fecha/hora correcta (Kerberos requiere <5min drift)',
+                            'Probar: kinit usuario@DOMAIN.LOCAL para obtener ticket',
+                            'Si enlazado a AD: re-enlazar con dsconfigad -remove && dsconfigad -add',
+                            'Verificar DNS resuelve el dominio: dig domain.local'
+                        ],
+                        a_en: [
+                            'Check: System Settings → Privacy → Kerberos extension enabled',
+                            'Confirm time sync: correct date/time (Kerberos requires <5min drift)',
+                            'Try: kinit user@DOMAIN.LOCAL to get ticket',
+                            'If AD bound: rebind with dsconfigad -remove && dsconfigad -add',
+                            'Verify DNS resolves the domain: dig domain.local'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: Device Enrollment/ABM — Mac no se enrolling correctamente?',
+                        q_en: 'macOS: Device Enrollment/ABM — Mac not enrolling correctly?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar serial number está en Apple Business Manager (ABM)',
+                            'En Mac: borrar y reinstalar macOS para re-trigger enrollment',
+                            'Confirmar MDM server token no ha expirado en ABM',
+                            'Revisar en MDM (Jamf) que device aparece en PreStage Enrollment',
+                            'Si Mac fue usado antes: confirmar device no tiene MDM previo activo'
+                        ],
+                        a_en: [
+                            'Verify serial number is in Apple Business Manager (ABM)',
+                            'On Mac: erase and reinstall macOS to re-trigger enrollment',
+                            'Confirm MDM server token has not expired in ABM',
+                            'Check in MDM (Jamf) that device appears in PreStage Enrollment',
+                            'If Mac was previously used: confirm no prior MDM is still active'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: Time Machine falló — backup no se completa?',
+                        q_en: 'macOS: Time Machine failed — backup not completing?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar disco externo/TM server tiene espacio suficiente',
+                            'Abrir Time Machine → seleccionar disco → "Back Up Now"',
+                            'Si falla: ejecutar tmutil verifybackup en Terminal',
+                            'Revisar: /var/log/tm.log para detalles de error',
+                            'Último recurso: borrar snapshot corrupto y re-iniciar backup'
+                        ],
+                        a_en: [
+                            'Verify external disk/TM server has sufficient space',
+                            'Open Time Machine → select disk → "Back Up Now"',
+                            'If failing: run tmutil verifybackup in Terminal',
+                            'Check: /var/log/tm.log for error details',
+                            'Last resort: delete corrupt snapshot and restart backup'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: Actualización de macOS atascada o falla?',
+                        q_en: 'macOS: macOS update stuck or failing?',
+                        level: 'L1',
+                        a_es: [
+                            'Esperar 30+ min — actualizaciones grandes tardan varias horas',
+                            'Verificar espacio: se necesitan ~15GB libres para major updates',
+                            'Forzar reinicio: mantener power button 10s, luego reintentar',
+                            'Si loop de reinicio: boot Recovery → reinstalar macOS (preserve data)',
+                            'Revisar: Software Update log en /var/log/install.log'
+                        ],
+                        a_en: [
+                            'Wait 30+ min — major updates can take several hours',
+                            'Verify space: ~15GB free needed for major updates',
+                            'Force restart: hold power button 10s, then retry',
+                            'If reboot loop: boot Recovery → reinstall macOS (preserve data)',
+                            'Check: Software Update log at /var/log/install.log'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: Keychain fuera de sync — contraseña login no funciona en Keychain?',
+                        q_en: 'macOS: Keychain out of sync — login password not working in Keychain?',
+                        level: 'L2',
+                        a_es: [
+                            'Abrir Keychain Access → Edit → Change Password for Login Keychain',
+                            'Sincronizar: usar contraseña anterior de AD como keychain password',
+                            'Si se olvidó: Keychain Access → File → Delete Keychain "login" → recrear',
+                            'Para fleet: jamf policy puede resetear keychain via script',
+                            'Prevenir: usar configuration profile para syncing con AD'
+                        ],
+                        a_en: [
+                            'Open Keychain Access → Edit → Change Password for Login Keychain',
+                            'Sync: use previous AD password as keychain password',
+                            'If forgotten: Keychain Access → File → Delete Keychain "login" → recreate',
+                            'For fleet: jamf policy can reset keychain via script',
+                            'Prevent: use configuration profile for AD syncing'
+                        ]
+                    },
+                    {
+                        q_es: 'macOS: "El disco de inicio está casi lleno" — disco lleno?',
+                        q_en: 'macOS: "Your startup disk is almost full" — disk full?',
+                        level: 'L1',
+                        a_es: [
+                            'Abrir Apple Menu → About This Mac → Storage → Review',
+                            'Vaciar Trash y limpiar Downloads',
+                            'Ejecutar: du -sh ~/Library/Caches ~/Library/Logs 2>/dev/null',
+                            'Remover caches: rm -rf ~/Library/Caches/* (cierre apps primero)',
+                            'Si urgente: mover archivos grandes a disco externo'
+                        ],
+                        a_en: [
+                            'Open Apple Menu → About This Mac → Storage → Review',
+                            'Empty Trash and clean up Downloads',
+                            'Run: du -sh ~/Library/Caches ~/Library/Logs 2>/dev/null',
+                            'Remove caches: rm -rf ~/Library/Caches/* (close apps first)',
+                            'If urgent: move large files to external disk'
+                        ]
+                    }
+                ]
+            },
+            'iOS': {
+                platform: 'ios',
+                color: '#ff9f40',
+                items: [
+                    {
+                        q_es: 'iOS: Email no sincroniza después de cambiar contraseña?',
+                        q_en: 'iOS: Email not syncing after password change?',
+                        level: 'L1',
+                        a_es: [
+                            'Ir a: Settings → Mail → Account → Delete',
+                            'Re-agregar account con nueva contraseña',
+                            'Si corporativo: usar MDM profile para auto-config',
+                            'Forzar resync: Settings → Mail → Fetch New Data → Manual o automático'
+                        ],
+                        a_en: [
+                            'Go to: Settings → Mail → Account → Delete',
+                            'Re-add account with new password',
+                            'If corporate: use MDM profile for auto-config',
+                            'Force resync: Settings → Mail → Fetch New Data → Manual or automatic'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: No puede instalar app corporativa via MDM?',
+                        q_en: 'iOS: Cannot install corporate app via MDM?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar device está enrolled en MDM correctamente',
+                            'Revisar en Jamf/Intune: app está asignada a usuario/grupo',
+                            'Forzar sincronización MDM: Abrir Jamf/Company Portal app',
+                            'Reinstalar perfil MDM si es necesario'
+                        ],
+                        a_en: [
+                            'Verify device is properly enrolled in MDM',
+                            'Check in Jamf/Intune: app is assigned to user/group',
+                            'Force MDM sync: Open Jamf/Company Portal app',
+                            'Reinstall MDM profile if necessary'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: Certificado VPN expirado — no puede conectar?',
+                        q_en: 'iOS: VPN certificate expired — cannot connect?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar en Settings → VPN → certificado actual',
+                            'Re-instalar perfil VPN si expirado',
+                            'Si corporativo: distribuir via MDM/Jamf',
+                            'Usuario manual: contactar admin por nuevo perfil .mobileconfig'
+                        ],
+                        a_en: [
+                            'Check in Settings → VPN → current certificate',
+                            'Reinstall VPN profile if expired',
+                            'If corporate: distribute via MDM/Jamf',
+                            'Manual user: contact admin for new .mobileconfig profile'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: Microsoft Teams/Outlook no recibe notificaciones?',
+                        q_en: 'iOS: Microsoft Teams/Outlook not receiving notifications?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar: Settings → Notifications → permitir para app',
+                            'Revisar modo No Disturbir no está activado',
+                            'Forzar cierre de app y re-abrir',
+                            'Actualizar app desde App Store'
+                        ],
+                        a_en: [
+                            'Check: Settings → Notifications → enable for app',
+                            'Check Do Not Disturb mode is not active',
+                            'Force close app and re-open',
+                            'Update app from App Store'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: Cómo remover profile/MDM enrollment?',
+                        q_en: 'iOS: How to remove profile/MDM enrollment?',
+                        level: 'L1',
+                        a_es: [
+                            'Settings → General → VPN and Device Management',
+                            'Seleccionar profile/MDM enrollment → Remove',
+                            'Ingresar contraseña Apple ID si pide',
+                            'Nota: esto removería apps y configuraciones corporativas'
+                        ],
+                        a_en: [
+                            'Settings → General → VPN and Device Management',
+                            'Select profile/MDM enrollment → Remove',
+                            'Enter Apple ID password if prompted',
+                            'Note: this will remove corporate apps and configurations'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: Device Enrollment loop — iPhone/iPad no progresa past Remote Management?',
+                        q_en: 'iOS: Device Enrollment loop — iPhone/iPad not progressing past Remote Management?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar en ABM/ASM: MDM server token no expirado',
+                            'En dispositivo: Settings → General → Reset → Reset Network Settings',
+                            'Si loop persiste: Settings → General → Reset → Erase All Content and Settings → re-enroll',
+                            'Confirmar en MDM (Jamf/Intune) que serial number está asignado correctamente',
+                            'Si device aparece en otro MDM: remover de ABM → re-asignar al server correcto'
+                        ],
+                        a_en: [
+                            'Check in ABM/ASM: MDM server token not expired',
+                            'On device: Settings → General → Reset → Reset Network Settings',
+                            'If loop persists: Settings → General → Reset → Erase All Content and Settings → re-enroll',
+                            'Confirm in MDM (Jamf/Intune) serial number is correctly assigned',
+                            'If device appears in another MDM: remove from ABM → reassign to correct server'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: Conflicto Apple ID personal con account de empresa?',
+                        q_en: 'iOS: Personal Apple ID conflicting with corporate account?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar si apps corporativas requieren Managed Apple ID vs personal',
+                            'Apps VPP/ABM se instalan con Apple ID de empresa — no requieren personal',
+                            'Si app corporativa pide Apple ID: usar Managed Apple ID (empresa)',
+                            'Para BYOD: separar data personal y corporativo con User Enrollment',
+                            'No mezclar iCloud personal con servicios enterprise'
+                        ],
+                        a_en: [
+                            'Verify if corporate apps require Managed Apple ID vs personal',
+                            'VPP/ABM apps install with corporate Apple ID — no personal needed',
+                            'If corporate app asks for Apple ID: use Managed Apple ID (corporate)',
+                            'For BYOD: separate personal and corporate data with User Enrollment',
+                            'Do not mix personal iCloud with enterprise services'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: Actualización de iOS falla o no tiene espacio suficiente?',
+                        q_en: 'iOS: iOS update fails or not enough space?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar espacio: se necesitan ~5GB libres minimum para updates',
+                            'Limpiar: Settings → General → iPhone Storage → offload apps',
+                            'Actualizar via Finder/Mac si OTA falla: conectar a Mac → Finder → Update',
+                            'Si error específico: anotar código (ej: 14UF, 4013) y buscar en Apple Support',
+                            'Forzar reinicio si atascado: Volume Up → Volume Down → Hold Side Button'
+                        ],
+                        a_en: [
+                            'Verify space: ~5GB free minimum needed for updates',
+                            'Clean up: Settings → General → iPhone Storage → offload apps',
+                            'Update via Finder/Mac if OTA fails: connect to Mac → Finder → Update',
+                            'If specific error: note error code (e.g.: 14UF, 4013) and search Apple Support',
+                            'Force restart if stuck: Volume Up → Volume Down → Hold Side Button'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: Personal Hotspot no funciona para trabajo remoto?',
+                        q_en: 'iOS: Personal Hotspot not working for remote work?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar con carrier: plan incluye tethering/hotspot',
+                            'Settings → Personal Hotspot → Allow Others to Join ON',
+                            'Si no aparece: Settings → Cellular → Cellular Data Options → Enable LTE',
+                            'Reset network: Settings → General → Reset → Reset Network Settings',
+                            'Verificar dispositivo receptor soporta el tipo de hotspot (Wi-Fi/Bluetooth/USB)'
+                        ],
+                        a_en: [
+                            'Verify with carrier: plan includes tethering/hotspot',
+                            'Settings → Personal Hotspot → Allow Others to Join ON',
+                            'If not appearing: Settings → Cellular → Cellular Data Options → Enable LTE',
+                            'Reset network: Settings → General → Reset → Reset Network Settings',
+                            'Verify receiving device supports hotspot type (Wi-Fi/Bluetooth/USB)'
+                        ]
+                    },
+                    {
+                        q_es: 'iOS: Microsoft Authenticator no muestra códigos o notificaciones?',
+                        q_en: 'iOS: Microsoft Authenticator not showing codes or notifications?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar: Settings → Notifications → Authenticator → Allow Notifications ON',
+                            'Cerrar app completamente y re-abrir',
+                            'Verificar cuenta no fue removida: re-agregar en Authenticator',
+                            'Si cambió device: activar en aka.ms/mfasetup → Add method → Authenticator',
+                            'Verificar hora del dispositivo es correcta (TOTP depende de time sync)'
+                        ],
+                        a_en: [
+                            'Check: Settings → Notifications → Authenticator → Allow Notifications ON',
+                            'Force close app completely and re-open',
+                            'Verify account was not removed: re-add in Authenticator',
+                            'If changed device: activate at aka.ms/mfasetup → Add method → Authenticator',
+                            'Verify device time is correct (TOTP depends on time sync)'
+                        ]
+                    }
+                ]
+            },
+            'JAMF': {
+                platform: 'jamf',
+                color: '#ffc107',
+                items: [
+                    {
+                        q_es: 'JAMF: Dispositivo no reporta a Jamf?',
+                        q_en: 'JAMF: Device not reporting to Jamf?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar hostname/IP cambiaron (reimage, network change)',
+                            'Abrir Terminal → security framework status para enrollment',
+                            'Forzar checkin: sudo jamf recon',
+                            'Revisar logs: /var/log/jamf.log'
+                        ],
+                        a_en: [
+                            'Check hostname/IP changed (reimage, network change)',
+                            'Open Terminal → security framework status for enrollment',
+                            'Force checkin: sudo jamf recon',
+                            'Review logs: /var/log/jamf.log'
+                        ]
+                    },
+                    {
+                        q_es: 'JAMF: Policy no se ejecutó en dispositivo?',
+                        q_en: 'JAMF: Policy didn\'t run on device?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar en Jamf: dispositivo está en scope del policy',
+                            'Revisar logs del device: /var/log/jamf.log',
+                            'Forzar ciclo de policy: sudo jamf recon && sudo jamf policy -randomDelay 0',
+                            'Verificar trigger (login, recurring, push) está correctamente configurado'
+                        ],
+                        a_en: [
+                            'Check in Jamf: device is in policy scope',
+                            'Review device logs: /var/log/jamf.log',
+                            'Force policy cycle: sudo jamf recon && sudo jamf policy -randomDelay 0',
+                            'Verify trigger (login, recurring, push) is correctly configured'
+                        ]
+                    },
+                    {
+                        q_es: 'JAMF: Cómo hacer push de contraseña de Wi-Fi a fleet?',
+                        q_en: 'JAMF: How to push Wi-Fi password to fleet?',
+                        level: 'L2',
+                        a_es: [
+                            'Jamf Pro → Settings → Accounts → Wi-Fi',
+                            'Crear Configuration Profile con WPA2/WPA3 settings',
+                            'Distribuir via scope a grupos de dispositivos',
+                            'Testear en piloto group primero antes de full deployment'
+                        ],
+                        a_en: [
+                            'Jamf Pro → Settings → Accounts → Wi-Fi',
+                            'Create Configuration Profile with WPA2/WPA3 settings',
+                            'Distribute via scope to device groups',
+                            'Test on pilot group first before full deployment'
+                        ]
+                    },
+                    {
+                        q_es: 'JAMF: Dispositivo reporta conflicto de certificado?',
+                        q_en: 'JAMF: Device reports certificate conflict?',
+                        level: 'L2',
+                        a_es: [
+                            'Revisar cuál certificado está en conflicto (Jamf, MDM, Red corporativa)',
+                            'Distribuir actualización de certificado via policy/profile',
+                            'Remover certificado viejo si es necesario',
+                            'Forzar re-enroll en Jamf si problema persiste'
+                        ],
+                        a_en: [
+                            'Review which certificate is in conflict (Jamf, MDM, Corporate network)',
+                            'Distribute certificate update via policy/profile',
+                            'Remove old certificate if necessary',
+                            'Force re-enroll in Jamf if issue persists'
+                        ]
+                    },
+                    {
+                        q_es: 'JAMF: Cómo ver logs de dispositivo desde Jamf Pro?',
+                        q_en: 'JAMF: How to view device logs from Jamf Pro?',
+                        level: 'L2',
+                        a_es: [
+                            'Jamf Pro → Devices → (seleccionar device) → History',
+                            'Revisar Management History para última comunicación',
+                            'Descargar logs completos: Management History → View details',
+                            'Buscar por timestamp de evento específico'
+                        ],
+                        a_en: [
+                            'Jamf Pro → Devices → (select device) → History',
+                            'Review Management History for last communication',
+                            'Download full logs: Management History → View details',
+                            'Search by specific event timestamp'
+                        ]
+                    },
+                    {
+                        q_es: 'JAMF: Self Service app no aparece o no carga?',
+                        q_en: 'JAMF: Self Service app missing or not loading?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar Self Service está en scope del device: Jamf Pro → Apps',
+                            'Forzar re-install: sudo jamf policy -id <policyID> -randomDelay 0',
+                            'En iOS: Jamf → Settings → Re-Enroll device si Self Service es VPP',
+                            'Si app se abrió y cerró: ejecutar sudo jamf manage en Terminal',
+                            'Revisar si MDM profile está intacto: Profiles tab en Jamf'
+                        ],
+                        a_en: [
+                            'Verify Self Service is in device scope: Jamf Pro → Apps',
+                            'Force re-install: sudo jamf policy -id <policyID> -randomDelay 0',
+                            'On iOS: Jamf → Settings → Re-Enroll device if Self Service is VPP',
+                            'If app opens and closes: run sudo jamf manage in Terminal',
+                            'Check if MDM profile is intact: Profiles tab in Jamf'
+                        ]
+                    },
+                    {
+                        q_es: 'JAMF: Cómo hacer wipe/erase de dispositivo remotamente?',
+                        q_en: 'JAMF: How to wipe/erase a device remotely?',
+                        level: 'L2',
+                        a_es: [
+                            'Jamf Pro → Devices → (seleccionar device) → Management → Erase Device',
+                            'Confirmar: esto borra TODO — data, apps, enrollment',
+                            'Si solo necesitas lock: usar Lock Device (no borra data)',
+                            'Para re-asignar: después de wipe, ABM re-trigger enrollment automaticamente',
+                            'Si device perdido: usar Activate Lock para bloquearlo'
+                        ],
+                        a_en: [
+                            'Jamf Pro → Devices → (select device) → Management → Erase Device',
+                            'Confirm: this erases EVERYTHING — data, apps, enrollment',
+                            'If you only need to lock: use Lock Device (does not erase data)',
+                            'For re-assignment: after wipe, ABM re-triggers enrollment automatically',
+                            'If device is lost: use Activate Lock to block it'
+                        ]
+                    },
+                    {
+                        q_es: 'JAMF: Enrollment se queda atascado — dispositivo no completa registro?',
+                        q_en: 'JAMF: Enrollment stuck — device not completing registration?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar conectividad a internet y DNS funciona',
+                            'En macOS: sudo jamf enroll -prompt para re-enroll con output detallado',
+                            'Confirmar Jamf Pro URL es accesible: curl -I https://yourjamf.jamfcloud.com',
+                            'Revisar MDMDiagnostics: log show --predicate "subsystem == "com.apple.MDM"" --last 1h',
+                            'Si persiste: unmanage via Jamf Pro → re-enroll con sudo jamf enroll'
+                        ],
+                        a_en: [
+                            'Verify internet connectivity and DNS works',
+                            'On macOS: sudo jamf enroll -prompt to re-enroll with detailed output',
+                            'Confirm Jamf Pro URL is accessible: curl -I https://yourjamf.jamfcloud.com',
+                            'Check MDMDiagnostics: log show --predicate "subsystem == "com.apple.MDM"" --last 1h',
+                            'If persists: unmanage via Jamf Pro → re-enroll with sudo jamf enroll'
+                        ]
+                    }
+                ]
+            },
+            'Linux': {
+                platform: 'linux',
+                color: '#f0ad4e',
+                items: [
+                    {
+                        q_es: 'No puedo conectar por SSH al servidor Linux?',
+                        q_en: 'Cannot SSH into Linux server?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar IP y puerto SSH (default 22) son correctos',
+                            'Probar: ssh -vvv user@ip para verbose debug',
+                            'Confirmar servicio SSH corriendo: systemctl status sshd',
+                            'Verificar firewall local (iptables -L / ufw status) no bloquea SSH',
+                            'Revisar /var/log/auth.log por fallos de autenticación',
+                            'Verificar la clave SSH pública está en ~/.ssh/authorized_keys del servidor',
+                            'Si usa contraseña: confirmar PasswordAuthentication yes en /etc/ssh/sshd_config'
+                        ],
+                        a_en: [
+                            'Verify IP and SSH port (default 22) are correct',
+                            'Try: ssh -vvv user@ip for verbose debug',
+                            'Confirm SSH service is running: systemctl status sshd',
+                            'Check local firewall (iptables -L / ufw status) is not blocking SSH',
+                            'Check /var/log/auth.log for authentication failures',
+                            'Verify public SSH key is in ~/.ssh/authorized_keys on the server',
+                            'If using password: confirm PasswordAuthentication yes in /etc/ssh/sshd_config'
+                        ]
+                    },
+                    {
+                        q_es: 'Comando "command not found" / paquete faltante?',
+                        q_en: 'Command "command not found" / missing package?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar el nombre exacto del paquete con: apt search <comando>',
+                            'Debian/Ubuntu: sudo apt update && sudo apt install <paquete>',
+                            'RHEL/CentOS: sudo yum install <paquete>',
+                            'Verificar PATH: echo $PATH — el binario debe estar en uno de esos directorios',
+                            'Si compilado desde source: verificar ./configure --prefix no lo puso en ruta no estándar'
+                        ],
+                        a_en: [
+                            'Find exact package name with: apt search <command>',
+                            'Debian/Ubuntu: sudo apt update && sudo apt install <package>',
+                            'RHEL/CentOS: sudo yum install <package>',
+                            'Check PATH: echo $PATH — the binary must be in one of those directories',
+                            'If compiled from source: check ./configure --prefix didn\'t put it in non-standard path'
+                        ]
+                    },
+                    {
+                        q_es: '"Permission denied" al ejecutar un comando?',
+                        q_en: '"Permission denied" when running a command?',
+                        level: 'L1',
+                        a_es: [
+                            'Verificar permisos del archivo: ls -la <archivo>',
+                            'Si falta +x: chmod +x <archivo>',
+                            'Si requiere root: prefijar con sudo',
+                            'Verificar ownership: chown user:user <archivo> si es necesario',
+                            'Si el filesystem está montado con noexec: remontar con exec o mover a otra ubicación'
+                        ],
+                        a_en: [
+                            'Check file permissions: ls -la <file>',
+                            'If missing +x: chmod +x <file>',
+                            'If requires root: prefix with sudo',
+                            'Check ownership: chown user:user <file> if needed',
+                            'If filesystem is mounted with noexec: remount with exec or move to another location'
+                        ]
+                    },
+                    {
+                        q_es: 'Disco lleno en servidor Linux?',
+                        q_en: 'Disk full on Linux server?',
+                        level: 'L2',
+                        a_es: [
+                             'Diagnosticar: df -h para ver uso general, df -i para inodos',
+                             'Limpiar logs viejos: journalctl --vacuum-size=500M, truncar en /var/log',
+                             'Limpiar caché de paquetes: sudo apt clean / sudo yum clean all',
+                             'Buscar archivos grandes: find / -type f -size +100M -exec ls -lh {} \\;',
+                             'Configurar logrotate si logs crecen sin control'
+                        ],
+                        a_en: [
+                             'Diagnose: df -h for general usage, df -i for inodes',
+                             'Clean old logs: journalctl --vacuum-size=500M, truncate in /var/log',
+                             'Clean package cache: sudo apt clean / sudo yum clean all',
+                             'Find large files: find / -type f -size +100M -exec ls -lh {} \\;',
+                             'Configure logrotate if logs grow uncontrollably'
+                        ]
+                    },
+                    {
+                        q_es: 'Servicio no inicia / demonio caído?',
+                        q_en: 'Service won\'t start / daemon down?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar estado: systemctl status <servicio>',
+                            'Ver logs: journalctl -u <servicio> -n 50 --no-pager',
+                            'Intentar start manual: sudo systemctl start <servicio> y ver errores',
+                            'Verificar config syntax si aplica: nginx -t, sshd -t, apachectl configtest',
+                            'Verificar dependencias: systemctl list-dependencies <servicio>',
+                            'Verificar puerto no ocupado: ss -tlnp | grep <puerto>'
+                        ],
+                        a_en: [
+                            'Check status: systemctl status <service>',
+                            'View logs: journalctl -u <service> -n 50 --no-pager',
+                            'Try manual start: sudo systemctl start <service> and watch for errors',
+                            'Verify config syntax if applicable: nginx -t, sshd -t, apachectl configtest',
+                            'Check dependencies: systemctl list-dependencies <service>',
+                            'Verify port not in use: ss -tlnp | grep <port>'
+                        ]
+                    },
+                    {
+                        q_es: 'Servidor Linux no responde (colgado)?',
+                        q_en: 'Linux server unresponsive (hung)?',
+                        level: 'L3',
+                        a_es: [
+                            'Si SSH responde: ejecutar top/htop, verificar OOM killer: dmesg | grep -i oom',
+                            'Verificar load average: uptime — si > núcleos de CPU, hay saturación',
+                            'Verificar I/O wait: iostat -x 1 5 — si %iowait alto, problema de storage',
+                            'Si no responde en red: usar out-of-band (iLO/iDRAC/IPMI) o pedir consola física',
+                            'Magic SysRq: echo s > /proc/sysrq-trigger (sync), echo u (remount ro), echo b (reboot) — secuencia segura si kernel responde',
+                            'Revisar /var/log/messages o /var/log/syslog por pánico del kernel'
+                        ],
+                        a_en: [
+                            'If SSH responds: run top/htop, check OOM killer: dmesg | grep -i oom',
+                            'Check load average: uptime — if > CPU cores, saturation present',
+                            'Check I/O wait: iostat -x 1 5 — if %iowait high, storage issue',
+                            'If not responding on network: use out-of-band (iLO/iDRAC/IPMI) or request physical console',
+                            'Magic SysRq: echo s > /proc/sysrq-trigger (sync), echo u (remount ro), echo b (reboot) — safe sequence if kernel responds',
+                            'Check /var/log/messages or /var/log/syslog for kernel panic'
+                        ]
+                    },
+                    {
+                        q_es: 'Firewall (iptables/nftables/ufw) bloqueando conexiones?',
+                        q_en: 'Firewall (iptables/nftables/ufw) blocking connections?',
+                        level: 'L3',
+                        a_es: [
+                            'UFW: sudo ufw status numbered — ver reglas activas',
+                            'iptables: sudo iptables -L -n -v — ver cadenas y contadores de hits',
+                            'nftables: sudo nft list ruleset',
+                            'Probar conectividad local: sudo nmap -sS localhost -p <puerto>',
+                            'Agregar regla temporal para test: sudo iptables -A INPUT -p tcp --dport <puerto> -j ACCEPT',
+                            'Si hay Docker: recordar que Docker bypassa iptables con su propia cadena DOCKER'
+                        ],
+                        a_en: [
+                            'UFW: sudo ufw status numbered — check active rules',
+                            'iptables: sudo iptables -L -n -v — check chains and hit counters',
+                            'nftables: sudo nft list ruleset',
+                            'Test local connectivity: sudo nmap -sS localhost -p <port>',
+                            'Add temporary test rule: sudo iptables -A INPUT -p tcp --dport <port> -j ACCEPT',
+                            'If Docker is present: Docker bypasses iptables with its own DOCKER chain'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo revisar logs en Linux?',
+                        q_en: 'How to check logs on Linux?',
+                        level: 'L2',
+                        a_es: [
+                            'systemd: journalctl -xe (últimos), journalctl -u <servicio> (por unidad)',
+                            'Logs legacy: /var/log/syslog, /var/log/messages, /var/log/auth.log',
+                            'Seguir log en tiempo real: tail -f /var/log/syslog o journalctl -fu <servicio>',
+                            'Filtrar por tiempo: journalctl --since "1 hour ago"',
+                            'Buscar errores: journalctl -p err -b (errores del boot actual)',
+                            'Verificar que rsyslog/journald están funcionando: systemctl status rsyslog'
+                        ],
+                        a_en: [
+                            'systemd: journalctl -xe (latest), journalctl -u <service> (by unit)',
+                            'Legacy logs: /var/log/syslog, /var/log/messages, /var/log/auth.log',
+                            'Follow log in real-time: tail -f /var/log/syslog or journalctl -fu <service>',
+                            'Filter by time: journalctl --since "1 hour ago"',
+                            'Search errors: journalctl -p err -b (errors from current boot)',
+                            'Verify rsyslog/journald is running: systemctl status rsyslog'
+                        ]
+                    },
+                    {
+                        q_es: 'Usuario no puede ejecutar sudo?',
+                        q_en: 'User cannot run sudo?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar usuario está en grupo sudo o wheel: groups <usuario>',
+                            'Agregar: sudo usermod -aG sudo <usuario> (Debian) o wheel (RHEL)',
+                            'Verificar /etc/sudoers con visudo — no editarlo directamente',
+                            'Si sudoers tiene error, recuperar con pkexec visudo o boot en single-user mode',
+                            'Si cuenta root está bloqueada: sudo passwd root o sudo usermod -U root'
+                        ],
+                        a_en: [
+                            'Check if user is in sudo or wheel group: groups <user>',
+                            'Add: sudo usermod -aG sudo <user> (Debian) or wheel (RHEL)',
+                            'Check /etc/sudoers with visudo — never edit directly',
+                            'If sudoers has error, recover with pkexec visudo or boot into single-user mode',
+                            'If root account is locked: sudo passwd root or sudo usermod -U root'
+                        ]
+                    },
+                    {
+                        q_es: 'Actualización de paquetes de seguridad?',
+                        q_en: 'Security package updates?',
+                        level: 'L2',
+                        a_es: [
+                            'Debian/Ubuntu: sudo apt update && sudo apt upgrade (o apt dist-upgrade)',
+                            'RHEL/CentOS: sudo yum update (o dnf upgrade)',
+                            'Ver solo actualizaciones de seguridad: sudo apt list --upgradable 2>/dev/null | grep -i security',
+                            'RHEL: sudo yum update --security (solo actualizaciones de seguridad)',
+                            'Revisar kernel: uname -r vs versiones disponibles',
+                            'Programar reinicio si se actualizó kernel: sudo reboot o con livepatch (Canonical) / kpatch (RHEL)'
+                        ],
+                        a_en: [
+                            'Debian/Ubuntu: sudo apt update && sudo apt upgrade (or apt dist-upgrade)',
+                            'RHEL/CentOS: sudo yum update (or dnf upgrade)',
+                            'View only security updates: sudo apt list --upgradable 2>/dev/null | grep -i security',
+                            'RHEL: sudo yum update --security (security-only updates)',
+                            'Check kernel: uname -r vs available versions',
+                            'Schedule reboot if kernel updated: sudo reboot or with livepatch (Canonical) / kpatch (RHEL)'
+                        ]
+                    }
+                ]
+            },
+            'Docker': {
+                platform: 'docker',
+                color: '#0db7ed',
+                items: [
+                    {
+                        q_es: 'Contenedor no arranca / se detiene inmediatamente?',
+                        q_en: 'Container won\'t start / exits immediately?',
+                        level: 'L2',
+                        a_es: [
+                            'Ver logs: docker logs <container>',
+                            'Ver estado: docker ps -a — chequear Exit Code (code 0 = ok, >0 = error)',
+                            'Ejecutar interactivo para debug: docker run -it --rm <image> sh',
+                            'Verificar entrypoint/cmd en Dockerfile: docker inspect <container> | grep Cmd',
+                            'Probar sin entrypoint para ver error real: docker run --entrypoint sh <image>',
+                            'Si app necesita config: verificar variables de entorno y volúmenes montados correctamente'
+                        ],
+                        a_en: [
+                            'View logs: docker logs <container>',
+                            'Check status: docker ps -a — check Exit Code (code 0 = ok, >0 = error)',
+                            'Run interactive to debug: docker run -it --rm <image> sh',
+                            'Verify entrypoint/cmd in Dockerfile: docker inspect <container> | grep Cmd',
+                            'Test without entrypoint to see real error: docker run --entrypoint sh <image>',
+                            'If app needs config: verify environment variables and mounted volumes are correct'
+                        ]
+                    },
+                    {
+                        q_es: 'Puerto ya en uso / contenedor no responde en puerto esperado?',
+                        q_en: 'Port already in use / container not responding on expected port?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar bind: docker ps — ver columna PORTS si se asignó correctamente',
+                            'Probar: curl localhost:<puerto> o curl http://<container-ip>:<puerto>',
+                            'Verificar que app dentro del contenedor escucha en 0.0.0.0 (no 127.0.0.1)',
+                            'Si puerto local ya usado: cambiar mapeo (-p 8081:80) o matar proceso ocupante',
+                            'En Mac/Windows: Docker Desktop runs in VM, use localhost not container IP'
+                        ],
+                        a_en: [
+                            'Verify binding: docker ps — check PORTS column for correct mapping',
+                            'Test: curl localhost:<port> or curl http://<container-ip>:<port>',
+                            'Verify app inside container listens on 0.0.0.0 (not 127.0.0.1)',
+                            'If local port in use: change mapping (-p 8081:80) or kill occupying process',
+                            'Ephemeral ports: on Mac/Windows Docker runs in VM, test with localhost not container IP'
+                        ]
+                    },
+                    {
+                        q_es: '"Permission denied" al ejecutar docker sin sudo?',
+                        q_en: '"Permission denied" running docker without sudo?',
+                        level: 'L1',
+                        a_es: [
+                            'Agregar usuario al grupo docker: sudo usermod -aG docker $USER',
+                            'Cerrar sesión y volver a entrar (o newgrp docker)',
+                            'Si el grupo docker no existe: crearlo con sudo groupadd docker',
+                            '⚠ Riesgo de seguridad: grupo docker da acceso root equivalente al socket',
+                            'Alternativa rootless: seguir docs.docker.com/engine/security/rootless/'
+                        ],
+                        a_en: [
+                            'Add user to docker group: sudo usermod -aG docker $USER',
+                            'Log out and back in (or newgrp docker)',
+                            'If docker group doesn\'t exist: create with sudo groupadd docker',
+                            '⚠ Security risk: docker group grants equivalent root access via socket',
+                            'Rootless alternative: follow docs.docker.com/engine/security/rootless/'
+                        ]
+                    },
+                    {
+                        q_es: 'Imagen no se descarga / Docker Hub inaccesible?',
+                        q_en: 'Image won\'t pull / Docker Hub inaccessible?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar conectividad: docker pull hello-world',
+                            'Revisar rate limits anónimos: Docker Hub permite 100 pulls/6h sin login',
+                            'Hacer login: docker login (si no hay cuenta, rate limit es menor)',
+                            'Si hay proxy corporativo: configurar ~/.docker/config.json con proxy settings',
+                            'Configurar mirror registry en /etc/docker/daemon.json (registry-mirrors)',
+                            'Si usa self-hosted registry: probar curl http://registry:5000/v2/_catalog'
+                        ],
+                        a_en: [
+                            'Check connectivity: docker pull hello-world',
+                            'Check anonymous rate limits: Docker Hub allows 100 pulls/6h without login',
+                            'Login: docker login (without account, rate limit is lower)',
+                            'If behind corporate proxy: configure ~/.docker/config.json with proxy settings',
+                            'Set up registry mirror in /etc/docker/daemon.json (registry-mirrors)',
+                            'If using self-hosted registry: test curl http://registry:5000/v2/_catalog'
+                        ]
+                    },
+                    {
+                        q_es: 'Volumen montado no aparece dentro del contenedor?',
+                        q_en: 'Mounted volume not visible inside container?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar mount: docker inspect <container> | jq \'.[].Mounts\'',
+                            'Si el path destino no existe en la imagen: Docker lo crea como root (puede no tener permisos)',
+                            'Verificar permisos: ls -la en el host vs dentro del contenedor (UID/GID pueden diferir)',
+                            'Bind mount: la ruta host debe ser absoluta (no funciona relativa sin $(pwd))',
+                            'Named volume: docker volume ls para listar, docker volume inspect <name> para ruta real',
+                            'En Mac: /Users, /private, /tmp son compartidos por defecto; otros paths no'
+                        ],
+                        a_en: [
+                            'Verify mount: docker inspect <container> | jq \'.[].Mounts\'',
+                            'If target path doesn\'t exist in image: Docker creates it as root (may lack permissions)',
+                            'Check permissions: ls -la on host vs inside container (UID/GID may differ)',
+                            'Bind mount: host path must be absolute (relative won\'t work without $(pwd))',
+                            'Named volume: docker volume ls to list, docker volume inspect <name> for real path',
+                            'On Mac: /Users, /private, /tmp are shared by default; other paths are not'
+                        ]
+                    },
+                    {
+                        q_es: 'Espacio en disco / imágenes huérfanas ocupando GB?',
+                        q_en: 'Disk space / dangling images taking GBs?',
+                        level: 'L2',
+                        a_es: [
+                            'Ver uso: docker system df',
+                            'Limpiar todo lo no usado: docker system prune -a --volumes (cuidado con volúmenes!)',
+                            'Limpiar solo imágenes colgantes: docker image prune',
+                            'Limpiar contenedores parados: docker container prune',
+                            'Ver imágenes por tamaño: docker images --format "{{.Repository}}:{{.Tag}} {{.Size}}" | sort -k2 -h',
+                            'Si overlay2 crece sin control: verificar logs de contenedores caídos y rotación'
+                        ],
+                        a_en: [
+                            'Check usage: docker system df',
+                            'Clean all unused: docker system prune -a --volumes (careful with volumes!)',
+                            'Clean only dangling images: docker image prune',
+                            'Clean stopped containers: docker container prune',
+                            'View images by size: docker images --format "{{.Repository}}:{{.Tag}} {{.Size}}" | sort -k2 -h',
+                            'If overlay2 grows uncontrollably: check logs from stopped containers and rotation'
+                        ]
+                    },
+                    {
+                        q_es: 'Red entre contenedores no funciona / DNS interno falla?',
+                        q_en: 'Container-to-container networking / internal DNS failing?',
+                        level: 'L3',
+                        a_es: [
+                            'Verificar ambos contenedores están en la misma network: docker network inspect <network>',
+                            'Probar conectividad: docker exec <c1> ping <c2-name>',
+                            'DNS interno resuelve por container-name, solo en user-defined networks (no default bridge)',
+                            'Verificar bridge network default tiene comunicación solo por IP, no por nombre',
+                            'docker-compose: los servicios se resuelven por nombre de servicio (no container name)',
+                            'Verificar network_mode: if network_mode: host, el container comparte namespace de red del host'
+                        ],
+                        a_en: [
+                            'Verify both containers are on the same network: docker network inspect <network>',
+                            'Test connectivity: docker exec <c1> ping <c2-name>',
+                            'Internal DNS resolves by container-name, only on user-defined networks (not default bridge)',
+                            'Default bridge only allows communication by IP, not by name',
+                            'docker-compose: services resolve by service name (not container name)',
+                            'Verify network_mode: if network_mode: host, container shares host network namespace'
+                        ]
+                    },
+                    {
+                        q_es: 'Logs del contenedor / cómo debuggear un container que falla?',
+                        q_en: 'Container logs / how to debug a failing container?',
+                        level: 'L2',
+                        a_es: [
+                            'Ver logs recientes: docker logs --tail 100 -f <container>',
+                            'Logs con timestamps: docker logs -t <container>',
+                            'Inspeccionar estado: docker inspect <container> | jq \'.[0].State\'',
+                            'Ejecutar comando dentro de container activo: docker exec -it <container> sh/bash',
+                            'Copiar archivos: docker cp <container>:/path/to/file ./local',
+                            'Exportar filesystem: docker export <container> -o debug.tar (para inspeccionar offline)'
+                        ],
+                        a_en: [
+                            'View recent logs: docker logs --tail 100 -f <container>',
+                            'Logs with timestamps: docker logs -t <container>',
+                            'Inspect state: docker inspect <container> | jq \'.[0].State\'',
+                            'Run command inside running container: docker exec -it <container> sh/bash',
+                            'Copy files: docker cp <container>:/path/to/file ./local',
+                            'Export filesystem: docker export <container> -o debug.tar (for offline inspection)'
+                        ]
+                    },
+                    {
+                        q_es: 'Docker daemon caído o no responde?',
+                        q_en: 'Docker daemon down or not responding?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar daemon: sudo systemctl status docker',
+                            'Ver logs del daemon: journalctl -u docker -n 50 --no-pager',
+                            'Iniciar: sudo systemctl start docker',
+                            'Si no inicia: revisar /etc/docker/daemon.json por errores de sintaxis',
+                            'Verificar que containerd está corriendo: sudo systemctl status containerd',
+                            'Probar socket: sudo docker version (vs docker version sin sudo para probar socket)'
+                        ],
+                        a_en: [
+                            'Check daemon: sudo systemctl status docker',
+                            'View daemon logs: journalctl -u docker -n 50 --no-pager',
+                            'Start: sudo systemctl start docker',
+                            'If won\'t start: check /etc/docker/daemon.json for syntax errors',
+                            'Verify containerd is running: sudo systemctl status containerd',
+                            'Test socket: sudo docker version (vs docker version without sudo to test socket)'
+                        ]
+                    },
+                    {
+                        q_es: 'Build de imagen falla / errores en Dockerfile?',
+                        q_en: 'Image build fails / Dockerfile errors?',
+                        level: 'L2',
+                        a_es: [
+                            'Ver error exacto en la línea donde falló el build',
+                            'Re-build sin cache: docker build --no-cache -t <tag> .',
+                            'Errores comunes: RUN usa shell diferente (apt-get no funciona en Alpine sin apt)',
+                            'Layer cache expira en COPY si cambian archivos — ordenar instrucciones de menos a más cambiantes',
+                            'Si COPY no encuentra el archivo: verificar .dockerignore y contexto de build',
+                            'Para debuggear: docker build --target <stage> (si usa multi-stage build)'
+                        ],
+                        a_en: [
+                            'Check exact error at the line where build failed',
+                            'Rebuild without cache: docker build --no-cache -t <tag> .',
+                            'Common errors: RUN uses different shell (apt-get doesn\'t work on Alpine without apt)',
+                            'Layer cache expires on COPY when files change — order instructions from least to most changing',
+                            'If COPY can\'t find file: check .dockerignore and build context',
+                            'To debug: docker build --target <stage> (if using multi-stage build)'
+                        ]
+                    }
+                ]
+            },
+            'Docker Compose': {
+                platform: 'docker',
+                color: '#0db7ed',
+                items: [
+                    {
+                        q_es: 'docker compose up falla / error de sintaxis en YAML?',
+                        q_en: 'docker compose up fails / YAML syntax error?',
+                        level: 'L1',
+                        a_es: [
+                            'Validar YAML: docker compose config (muestra el YAML procesado o el error)',
+                            'Indentación incorrecta es la causa #1 — YAML usa espacios (no tabs)',
+                            'Verificar que la versión de compose sea compatible con la sintaxis usada',
+                            'Errores comunes: puertos ("8080:80" bien, 8080:80 mal — necesita string para ranges si >1)',
+                            'Verificar que las imágenes referenciadas existen o los builds Dockerfile existen',
+                            'Usar linter online o local: yamllint docker-compose.yml'
+                        ],
+                        a_en: [
+                            'Validate YAML: docker compose config (shows parsed YAML or the error)',
+                            'Incorrect indentation is cause #1 — YAML uses spaces (not tabs)',
+                            'Verify compose version is compatible with the syntax used',
+                            'Common errors: ports ("8080:80" correct, 8080:80 wrong — needs string for ranges if >1)',
+                            'Verify referenced images exist or Dockerfile builds exist',
+                            'Use linter online or local: yamllint docker-compose.yml'
+                        ]
+                    },
+                    {
+                        q_es: 'Servicio depende de otro y no espera / dependency error?',
+                        q_en: 'Service depends on another but doesn\'t wait / dependency error?',
+                        level: 'L2',
+                        a_es: [
+                            'depends_on solo espera a que el container inicie, NO a que la app esté lista',
+                            'Usar condition: service_healthy con healthcheck para esperar que app esté lista',
+                            'Ejemplo healthcheck: test: ["CMD", "pg_isready", "-U", "postgres"]',
+                            'Herramientas como wait-for-it.sh o dockerize para scripts de espera en entrypoint',
+                            'Verificar nombres de servicio en depends_on coinciden exactamente con el servicio'
+                        ],
+                        a_en: [
+                            'depends_on only waits for container to start, NOT for the app to be ready',
+                            'Use condition: service_healthy with healthcheck to wait for app readiness',
+                            'Example healthcheck: test: ["CMD", "pg_isready", "-U", "postgres"]',
+                            'Tools like wait-for-it.sh or dockerize for wait scripts in entrypoint',
+                            'Verify service names in depends_on match the service name exactly'
+                        ]
+                    },
+                    {
+                        q_es: 'Variables de entorno no se cargan (.env file)?',
+                        q_en: 'Environment variables not loading (.env file)?',
+                        level: 'L2',
+                        a_es: [
+                            'docker compose lee .env automáticamente del mismo directorio que docker-compose.yml',
+                            'Verificar que .env tiene formato correcto: CLAVE=valor (sin espacios, sin comillas)',
+                            'Variables en env_file: requieren archivo diferente al .env por defecto',
+                            'Precedencia: environment > env_file > .env file',
+                            'Probar: docker compose run <servicio> env para listar variables pasadas',
+                            'Si la variable no se expande: usar $\\{VAR:?error\\} para forzar error en tiempo de compose'
+                        ],
+                        a_en: [
+                            'docker compose reads .env automatically from the same directory as docker-compose.yml',
+                            'Verify .env has correct format: KEY=value (no spaces, no quotes)',
+                            'Variables in env_file: requires different file than default .env',
+                            'Precedence: environment > env_file > .env file',
+                            'Test: docker compose run <service> env to list passed variables',
+                            'If variable doesn\'t expand: use $\\{VAR:?error\\} to force error at compose time'
+                        ]
+                    },
+                    {
+                        q_es: 'Puertos expuestos no redirigen correctamente?',
+                        q_en: 'Exposed ports not forwarding correctly?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar que app dentro del contenedor escucha en 0.0.0.0 no 127.0.0.1',
+                            'Ver mapeo: docker compose ps — ver columna PORTS',
+                            'Si múltiples servicios exponen el mismo puerto: usar diferentes binds',
+                            'Probar: docker compose exec <servicio> curl http://localhost:<puerto>',
+                            'Recordar: ports mapea al host, expose solo documenta (no publica)',
+                            'En Mac/Windows: localhost funciona pero la IP de la VM de Docker no'
+                        ],
+                        a_en: [
+                            'Verify app inside container listens on 0.0.0.0 not 127.0.0.1',
+                            'Check mapping: docker compose ps — check PORTS column',
+                            'If multiple services expose same port: use different binds',
+                            'Test: docker compose exec <service> curl http://localhost:<port>',
+                            'Remember: ports maps to host, expose only documents (doesn\'t publish)',
+                            'On Mac/Windows: localhost works but Docker VM IP does not'
+                        ]
+                    },
+                    {
+                        q_es: 'Volumen nombrado no se crea o persiste datos?',
+                        q_en: 'Named volume not created or persisting data?',
+                        level: 'L2',
+                        a_es: [
+                            'Volúmenes nombrados se declaran en top-level volumes: del archivo compose',
+                            'Verificar: docker volume ls, docker volume inspect <name>',
+                            'docker compose down NO borra volúmenes nombrados (solo contenedores ephemeral)',
+                            'docker compose down -v SÍ borra volúmenes — usar con cuidado!',
+                            'Si datos no persisten: verificar que la app escribe en el path correcto del mount',
+                            'Verificar permisos de escritura dentro del contenedor en el path montado'
+                        ],
+                        a_en: [
+                            'Named volumes must be declared in top-level volumes: in compose file',
+                            'Verify: docker volume ls, docker volume inspect <name>',
+                            'docker compose down does NOT delete named volumes (only ephemeral containers)',
+                            'docker compose down -v DOES delete volumes — use with caution!',
+                            'If data not persisting: verify app writes to the correct mounted path',
+                            'Check write permissions inside container on the mounted path'
+                        ]
+                    },
+                    {
+                        q_es: 'Red interna entre servicios no funciona?',
+                        q_en: 'Internal network between services not working?',
+                        level: 'L3',
+                        a_es: [
+                            'docker compose crea red default automáticamente — servicios se ven por nombre de servicio',
+                            'Verificar: docker compose exec <servicio> ping <otro-servicio>',
+                            'Si usa network externa: debe existir antes de levantar el compose',
+                            'network_mode: host rompe la red interna de compose (container usa host stack)',
+                            'Si usa static IPs: solo posible en redes con subnet definida manualmente',
+                            'Verificar firewall del host no bloquea tráfico entre contenedores'
+                        ],
+                        a_en: [
+                            'docker compose creates a default network automatically — services resolve by service name',
+                            'Verify: docker compose exec <service> ping <other-service>',
+                            'If using external network: it must exist before starting compose',
+                            'network_mode: host breaks compose internal networking (container uses host stack)',
+                            'If using static IPs: only possible on networks with manually defined subnet',
+                            'Check host firewall isn\'t blocking container-to-container traffic'
+                        ]
+                    },
+                    {
+                        q_es: 'docker compose down borra datos (volumen efímero)?',
+                        q_en: 'docker compose down deletes data (ephemeral volume)?',
+                        level: 'L1',
+                        a_es: [
+                            'docker compose down borra contenedores y networks, NO volúmenes nombrados',
+                            'docker compose down -v borra todo incluyendo volúmenes — datos PERDIDOS',
+                            'docker compose stop vs down: stop solo para contenedores, down los elimina',
+                            'Siempre usar volúmenes nombrados para datos persistentes (no anonymous volumes)',
+                            'Backup de datos antes de docker compose down -v en producción'
+                        ],
+                        a_en: [
+                            'docker compose down removes containers and networks, NOT named volumes',
+                            'docker compose down -v removes everything including volumes — data LOST',
+                            'docker compose stop vs down: stop only pauses containers, down removes them',
+                            'Always use named volumes for persistent data (not anonymous volumes)',
+                            'Backup data before docker compose down -v in production'
+                        ]
+                    },
+                    {
+                        q_es: 'Healthcheck de servicio no pasa?',
+                        q_en: 'Service healthcheck not passing?',
+                        level: 'L3',
+                        a_es: [
+                            'Ver healthchecks: docker compose ps — columna STATUS muestra (healthy)/(unhealthy)',
+                            'Ver logs del healthcheck: docker inspect <container> | jq \'.[0].State.Health\'',
+                            'Ajustar: interval, retries, start_period — dar tiempo para que app arranque',
+                            'Errores comunes: healthcheck usa curl que no está en la imagen (instalar en Dockerfile)',
+                            'Sintaxis: test: ["CMD-SHELL", "curl -f http://localhost || exit 1"]',
+                            'start_period evita que reinicios tempranos fallen el healthcheck por startup lento'
+                        ],
+                        a_en: [
+                            'View healthchecks: docker compose ps — STATUS column shows (healthy)/(unhealthy)',
+                            'View healthcheck logs: docker inspect <container> | jq \'.[0].State.Health\'',
+                            'Tuning: interval, retries, start_period — give time for app startup',
+                            'Common errors: healthcheck uses curl which isn\'t in image (install in Dockerfile)',
+                            'Syntax: test: ["CMD-SHELL", "curl -f http://localhost || exit 1"]',
+                            'start_period prevents early restarts from failing healthcheck due to slow startup'
+                        ]
+                    }
+                ]
+            },
+            'Kubernetes': {
+                platform: 'kubernetes',
+                color: '#326ce5',
+                items: [
+                    {
+                        q_es: 'Pod en CrashLoopBackOff / no ready?',
+                        q_en: 'Pod in CrashLoopBackOff / not ready?',
+                        level: 'L2',
+                        a_es: [
+                            'kubectl describe pod <pod> — ver Events y Reason del fallo',
+                            'kubectl logs <pod> (o logs <pod> -c <container> para multi-container)',
+                            'kubectl logs --previous <pod> — logs de la ejecución anterior (útil en CrashLoop)',
+                            'Causas comunes: error en entrypoint, falta de config/env, recurso insuficiente',
+                            'Verificar resource requests/limits no son muy restrictivos',
+                            'Probar correr el container localmente con docker run <image> para aislar el problema'
+                        ],
+                        a_en: [
+                            'kubectl describe pod <pod> — check Events and Reason for failure',
+                            'kubectl logs <pod> (or logs <pod> -c <container> for multi-container)',
+                            'kubectl logs --previous <pod> — logs from previous run (useful in CrashLoop)',
+                            'Common causes: entrypoint error, missing config/env, insufficient resources',
+                            'Verify resource requests/limits aren\'t too restrictive',
+                            'Try running the container locally with docker run <image> to isolate the issue'
+                        ]
+                    },
+                    {
+                        q_es: 'Namespace no existe / contexto incorrecto?',
+                        q_en: 'Namespace doesn\'t exist / wrong context?',
+                        level: 'L1',
+                        a_es: [
+                            'Ver contexto actual: kubectl config current-context',
+                            'Listar contextos: kubectl config get-contexts',
+                            'Cambiar contexto: kubectl config use-context <name>',
+                            'Ver namespace por defecto del contexto: kubectl config view --minify | grep namespace',
+                            'Listar namespaces: kubectl get namespaces',
+                            'Crear namespace: kubectl create namespace <name>',
+                            'Usar namespace sin cambiar contexto: kubectl get pods -n <namespace>'
+                        ],
+                        a_en: [
+                            'Check current context: kubectl config current-context',
+                            'List contexts: kubectl config get-contexts',
+                            'Switch context: kubectl config use-context <name>',
+                            'Check default namespace for context: kubectl config view --minify | grep namespace',
+                            'List namespaces: kubectl get namespaces',
+                            'Create namespace: kubectl create namespace <name>',
+                            'Use namespace without switching context: kubectl get pods -n <namespace>'
+                        ]
+                    },
+                    {
+                        q_es: 'Imagen no se puede descargar (ImagePullBackOff / ErrImagePull)?',
+                        q_en: 'Image won\'t pull (ImagePullBackOff / ErrImagePull)?',
+                        level: 'L2',
+                        a_es: [
+                            'Verificar nombre de imagen en el deployment: kubectl describe pod <pod>',
+                            'Si imagen privada: crear Secret de registry y agregar imagePullSecrets al pod',
+                            'kubectl create secret docker-registry regcred --docker-server=... --docker-username=...',
+                            'Verificar imagePullPolicy: Always vs IfNotPresent vs Never',
+                            'En Minikube: evaluar minikube docker-env para usar daemon local',
+                            'Rate limits de Docker Hub aplican también en K8s — usar mirror o pull-through cache'
+                        ],
+                        a_en: [
+                            'Verify image name in deployment: kubectl describe pod <pod>',
+                            'If private image: create registry Secret and add imagePullSecrets to pod',
+                            'kubectl create secret docker-registry regcred --docker-server=... --docker-username=...',
+                            'Check imagePullPolicy: Always vs IfNotPresent vs Never',
+                            'On Minikube: eval minikube docker-env to use local daemon',
+                            'Docker Hub rate limits apply in K8s too — use mirror or pull-through cache'
+                        ]
+                    },
+                    {
+                        q_es: 'Servicio no expone el pod / Service sin endpoints?',
+                        q_en: 'Service not exposing pod / Service with no endpoints?',
+                        level: 'L2',
+                        a_es: [
+                            'kubectl describe svc <service> — ver Endpoints y Selector',
+                            'kubectl get endpoints <service> — si está vacío, el selector no matchea pods',
+                            'Verificar labels del pod: kubectl get pods --show-labels',
+                            'El selector del Service debe coincidir con labels del pod exactamente',
+                            'Verificar puertos: targetPort en Service debe coincidir con containerPort del pod',
+                            'Verificar service type: ClusterIP (solo interno), NodePort, LoadBalancer'
+                        ],
+                        a_en: [
+                            'kubectl describe svc <service> — check Endpoints and Selector',
+                            'kubectl get endpoints <service> — if empty, selector doesn\'t match pods',
+                            'Verify pod labels: kubectl get pods --show-labels',
+                            'Service selector must match pod labels exactly',
+                            'Verify ports: targetPort in Service must match containerPort in pod',
+                            'Check service type: ClusterIP (internal only), NodePort, LoadBalancer'
+                        ]
+                    },
+                    {
+                        q_es: 'Ingress no enruta al servicio correcto?',
+                        q_en: 'Ingress not routing to the correct service?',
+                        level: 'L3',
+                        a_es: [
+                            'kubectl describe ingress <name> — ver reglas y backends',
+                            'Verificar que el Ingress Controller está instalado: kubectl get pods -n ingress-nginx',
+                            'El host del Ingress debe coincidir con el Host header de la request',
+                            'Si usa TLS: verificar secreto existe y está en el namespace correcto',
+                            'Verificar que el Service existe y tiene endpoints (ver paso K87)',
+                            'Probar conectividad: kubectl port-forward svc/<service> 8080:80 y curl localhost:8080'
+                        ],
+                        a_en: [
+                            'kubectl describe ingress <name> — check rules and backends',
+                            'Verify Ingress Controller is installed: kubectl get pods -n ingress-nginx',
+                            'Ingress host must match the request\'s Host header',
+                            'If using TLS: verify secret exists and is in the correct namespace',
+                            'Verify Service exists and has endpoints (see step K87)',
+                            'Test connectivity: kubectl port-forward svc/<service> 8080:80 and curl localhost:8080'
+                        ]
+                    },
+                    {
+                        q_es: 'PersistentVolume no se monta / PVC pending?',
+                        q_en: 'PersistentVolume not mounting / PVC pending?',
+                        level: 'L3',
+                        a_es: [
+                            'kubectl describe pvc <name> — ver Events: por qué está pendiente',
+                            'Verificar StorageClass existe: kubectl get storageclass',
+                            'Si usa dynamic provisioning: verificar provisioner configurado y cloud provider',
+                            'PV debe tener accessModes compatibles (ReadWriteOnce, ReadOnlyMany, ReadWriteMany)',
+                            'Capacity: el PV debe tener suficiente capacidad para el claim del PVC',
+                            'Si PV manual: verificar phase (Available/Bound), reclaim policy, y selector match'
+                        ],
+                        a_en: [
+                            'kubectl describe pvc <name> — check Events: why it\'s pending',
+                            'Verify StorageClass exists: kubectl get storageclass',
+                            'If using dynamic provisioning: verify provisioner config and cloud provider',
+                            'PV must have compatible accessModes (ReadWriteOnce, ReadOnlyMany, ReadWriteMany)',
+                            'Capacity: PV must have enough capacity for the PVC claim',
+                            'If manual PV: verify phase (Available/Bound), reclaim policy, and selector match'
+                        ]
+                    },
+                    {
+                        q_es: 'Recurso no se aplica con kubectl apply / error de validación?',
+                        q_en: 'Resource won\'t apply with kubectl apply / validation error?',
+                        level: 'L2',
+                        a_es: [
+                            'Validar YAML: kubectl apply --dry-run=client -f <file.yaml> — muestra errores sin aplicar',
+                            'Errores comunes: apiVersion incorrecta (apps/v1 vs extensions/v1beta1)',
+                            'Verificar versión de K8s: kubectl version — determinar apiVersions disponibles',
+                            'Errores de campo: kubectl explain <resource>.<field> para ver schema',
+                            'Si el recurso ya existe y se actualiza: --server-side apply para merge strategies complejas',
+                            'Si falla por webhook de validación: kubectl apply --validate=false (solo debug)'
+                        ],
+                        a_en: [
+                            'Validate YAML: kubectl apply --dry-run=client -f <file.yaml> — shows errors without applying',
+                            'Common errors: incorrect apiVersion (apps/v1 vs extensions/v1beta1)',
+                            'Check K8s version: kubectl version — determine available apiVersions',
+                            'Field errors: kubectl explain <resource>.<field> to see schema',
+                            'If resource exists and is updated: --server-side apply for complex merge strategies',
+                            'If failing due to validation webhook: kubectl apply --validate=false (debug only)'
+                        ]
+                    },
+                    {
+                        q_es: 'Resource limits / pod evicted por falta de memoria?',
+                        q_en: 'Resource limits / pod evicted due to memory pressure?',
+                        level: 'L2',
+                        a_es: [
+                            'Pod evictado se ve con: kubectl get pods — status Evicted',
+                            'Ver razón: kubectl describe pod <pod> — Status Reason: Evicted',
+                            'Ajustar resource requests/limits: revisar usage actual vs asignado',
+                            'Comando útil: kubectl top pod — ver consumo real de CPU/Memoria',
+                            'Si node está overcommitted: revisar otros pods en el mismo nodo',
+                            'Soluciones: aumentar recursos, agregar nodos, configurar resource quotas',
+                            'Quality of Service: Guaranteed > Burstable > BestEffort (requests == limits es mejor)'
+                        ],
+                        a_en: [
+                            'Evicted pods visible with: kubectl get pods — status Evicted',
+                            'Check reason: kubectl describe pod <pod> — Status Reason: Evicted',
+                            'Adjust resource requests/limits: review actual usage vs assigned',
+                            'Useful command: kubectl top pod — view real CPU/Memory consumption',
+                            'If node is overcommitted: check other pods on same node',
+                            'Solutions: increase resources, add nodes, configure resource quotas',
+                            'Quality of Service: Guaranteed > Burstable > BestEffort (requests == limits is best)'
+                        ]
+                    },
+                    {
+                        q_es: 'Cómo ver logs de un pod / kubectl logs y describe?',
+                        q_en: 'How to view pod logs / kubectl logs and describe?',
+                        level: 'L1',
+                        a_es: [
+                            'Logs básicos: kubectl logs <pod>',
+                            'Logs en tiempo real: kubectl logs -f <pod>',
+                            'Multi-container: kubectl logs <pod> -c <container-name>',
+                            'Últimas 50 líneas: kubectl logs --tail=50 <pod>',
+                            'Describe completo: kubectl describe pod <pod> — Events, Conditions, Status',
+                            'Formato YAML/JSON: kubectl get pod <pod> -o yaml (o -o json)',
+                            'Logs de deployments: kubectl logs deployment/<name>'
+                        ],
+                        a_en: [
+                            'Basic logs: kubectl logs <pod>',
+                            'Real-time logs: kubectl logs -f <pod>',
+                            'Multi-container: kubectl logs <pod> -c <container-name>',
+                            'Last 50 lines: kubectl logs --tail=50 <pod>',
+                            'Full describe: kubectl describe pod <pod> — Events, Conditions, Status',
+                            'YAML/JSON output: kubectl get pod <pod> -o yaml (or -o json)',
+                            'Deployment logs: kubectl logs deployment/<name>'
+                        ]
+                    },
+                    {
+                        q_es: 'RBAC / permisos insuficientes del service account?',
+                        q_en: 'RBAC / insufficient service account permissions?',
+                        level: 'L3',
+                        a_es: [
+                            'Verificar service account del pod: kubectl describe pod <pod> | grep Service Account',
+                            'Ver roles asociados: kubectl get role,rolebinding,clusterrole,clusterrolebinding -n <ns>',
+                            'kubectl auth can-i — verificar permisos: kubectl auth can-i create pods --as system:serviceaccount:<ns>:<sa>',
+                            'Errores típicos: 403 Forbidden en API calls internas',
+                            'Verificar que RoleBinding referencia el Role y ServiceAccount correctos',
+                            'Para debugging temporal: kubectl create clusterrolebinding debug --clusterrole=cluster-admin --serviceaccount=<ns>:<sa>',
+                            '⚠ No dejar clusterrolebindings temporales en producción'
+                        ],
+                        a_en: [
+                            'Check pod\'s service account: kubectl describe pod <pod> | grep Service Account',
+                            'View associated roles: kubectl get role,rolebinding,clusterrole,clusterrolebinding -n <ns>',
+                            'kubectl auth can-i — verify permissions: kubectl auth can-i create pods --as system:serviceaccount:<ns>:<sa>',
+                            'Typical errors: 403 Forbidden on internal API calls',
+                            'Verify RoleBinding references the correct Role and ServiceAccount',
+                            'For temporary debugging: kubectl create clusterrolebinding debug --clusterrole=cluster-admin --serviceaccount=<ns>:<sa>',
+                            '⚠ Don\'t leave temporary clusterrolebindings in production'
+                        ]
+                    }
+                ]
+            }
+        };
+
+        const i18n = {
+            es: {
+                title: "Guía de Troubleshooting IT",
+                subtitle: "Soluciones rápidas para problemas comunes",
+                searchPlaceholder: "Buscar por palabra clave (ej: email, teams, azure)...",
+                filterAll: "Todas",
+                platformWindows: "Windows",
+                platformMacos: "macOS",
+                platformIos: "iOS",
+                platformJamf: "JAMF",
+                platformLinux: "Linux",
+                platformDocker: "Docker",
+                platformKubernetes: "Kubernetes",
+                statsAll: "Mostrando todos los elementos",
+                statsShowing: "Mostrando",
+                statsItems: "elementos",
+                noResults: "No se encontraron resultados. Intenta otra búsqueda.",
+                levelAll: "Todos",
+                es: "ES",
+                en: "EN",
+                langLabel: "Idioma:"
+            },
+            en: {
+                title: "IT Troubleshooting Guide",
+                subtitle: "Quick solutions for common problems",
+                searchPlaceholder: "Search by keyword (e.g., email, teams, azure)...",
+                filterAll: "All",
+                platformWindows: "Windows",
+                platformMacos: "macOS",
+                platformIos: "iOS",
+                platformJamf: "JAMF",
+                platformLinux: "Linux",
+                platformDocker: "Docker",
+                platformKubernetes: "Kubernetes",
+                statsAll: "Showing all items",
+                statsShowing: "Showing",
+                statsItems: "items",
+                noResults: "No results found. Try a different search.",
+                levelAll: "All",
+                es: "ES",
+                en: "EN",
+                langLabel: "Language:"
+            }
+        };
+
+        let currentLang = 'es';
+        function t(key) {
+            return i18n[currentLang][key] || key;
+        }
+
+        const app = {
+            allData: data,
+            currentFilter: 'all',
+            currentLevel: 'all',
+            currentSearch: '',
+            darkMode: localStorage.getItem('theme') === 'light' ? false : true,
+
+            init() {
+                this.setupEventListeners();
+                this.updateUIStrings();
+                this.applyTheme();
+                this.render();
+            },
+
+            toggleTheme() {
+                this.darkMode = !this.darkMode;
+                this.applyTheme();
+                localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
+            },
+
+            applyTheme() {
+                document.documentElement.classList.toggle('light-mode', !this.darkMode);
+                document.getElementById('themeToggle').textContent = this.darkMode ? '🌙' : '☀️';
+            },
+
+            updateUIStrings() {
+                document.title = t('title');
+                document.querySelector('header h1').innerHTML = '🔧 ' + t('title');
+                document.getElementById('headerSubtitle').textContent = t('subtitle');
+                document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+                document.getElementById('langLabel').textContent = t('langLabel');
+                document.getElementById('levelAllBtn').textContent = t('levelAll');
+                document.querySelector('.platform-filter .filter-btn[data-platform="all"]').textContent = t('filterAll');
+                document.querySelector('.platform-filter .filter-btn[data-platform="windows"]').textContent = t('platformWindows');
+                document.querySelector('.platform-filter .filter-btn[data-platform="macos"]').textContent = t('platformMacos');
+                document.querySelector('.platform-filter .filter-btn[data-platform="ios"]').textContent = t('platformIos');
+                document.querySelector('.platform-filter .filter-btn[data-platform="jamf"]').textContent = t('platformJamf');
+                document.querySelector('.platform-filter .filter-btn[data-platform="linux"]').textContent = t('platformLinux');
+                document.querySelector('.platform-filter .filter-btn[data-platform="docker"]').textContent = t('platformDocker');
+                document.querySelector('.platform-filter .filter-btn[data-platform="kubernetes"]').textContent = t('platformKubernetes');
+            },
+
+            setupEventListeners() {
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.currentSearch = e.target.value.toLowerCase();
+                    this.render();
+                });
+
+                document.querySelectorAll('.platform-filter .filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.platform-filter .filter-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentFilter = e.target.dataset.platform;
+                        this.render();
+                    });
+                });
+
+                document.querySelectorAll('[data-level]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('[data-level]').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentLevel = e.target.dataset.level;
+                        this.render();
+                    });
+                });
+
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        currentLang = e.target.dataset.lang;
+                        document.getElementById('htmlTag').lang = currentLang;
+                        this.updateUIStrings();
+                        this.render();
+                    });
+                });
+
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+            },
+
+            getFilteredData() {
+                let filtered = {};
+
+                for (const [category, categoryData] of Object.entries(this.allData)) {
+                    if (this.currentFilter !== 'all' && categoryData.platform !== this.currentFilter) {
+                        continue;
+                    }
+
+                    const matchingItems = categoryData.items.filter(item => {
+                        if (this.currentLevel !== 'all' && item.level !== this.currentLevel) {
+                            return false;
+                        }
+                        if (this.currentSearch) {
+                            const q = (item.q_es + ' ' + item.q_en).toLowerCase();
+                            const a = (item.a_es.join(' ') + ' ' + item.a_en.join(' ')).toLowerCase();
+                            return q.includes(this.currentSearch) || a.includes(this.currentSearch);
+                        }
+                        return true;
+                    });
+
+                    if (matchingItems.length > 0) {
+                        filtered[category] = {
+                            ...categoryData,
+                            items: matchingItems
+                        };
+                    }
+                }
+
+                return filtered;
+            },
+
+            render() {
+                const container = document.getElementById('categoriesContainer');
+                const noResults = document.getElementById('noResults');
+                const filtered = this.getFilteredData();
+
+                container.innerHTML = '';
+                const totalItems = Object.values(filtered).reduce((sum, cat) => sum + cat.items.length, 0);
+
+                if (Object.keys(filtered).length === 0) {
+                    noResults.style.display = 'block';
+                    noResults.textContent = t('noResults');
+                    document.getElementById('resultStats').textContent = t('noResults');
+                    return;
+                }
+
+                noResults.style.display = 'none';
+                document.getElementById('resultStats').textContent = `${t('statsShowing')} ${totalItems} ${t('statsItems')}`;
+
+                let delayOffset = 0;
+                for (const [category, categoryData] of Object.entries(filtered)) {
+                    const categoryEl = this.createCategoryElement(category, categoryData, delayOffset);
+                    container.appendChild(categoryEl);
+                    delayOffset += 0.1;
+                }
+            },
+
+            createCategoryElement(categoryName, categoryData, delay) {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+                categoryDiv.style.animationDelay = `${delay}s`;
+
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                header.innerHTML = `
+                    <span>${categoryName}</span>
+                    <span class="toggle-icon">▼</span>
+                `;
+
+                header.addEventListener('click', () => {
+                    categoryDiv.classList.toggle('expanded');
+                });
+
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'items';
+
+                categoryData.items.forEach((item, idx) => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'item';
+
+                    const qText = currentLang === 'es' ? item.q_es : item.q_en;
+                    const aTexts = currentLang === 'es' ? item.a_es : item.a_en;
+                    const level = item.level || 'L2';
+
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'item-question';
+                    questionEl.innerHTML = `
+                        <span>${qText}</span>
+                        <span class="item-arrow">→</span>
+                    `;
+
+                    const answerEl = document.createElement('div');
+                    answerEl.className = 'item-answer';
+                    const platformBadge = `<span class="platform-badge ${categoryData.platform}">${categoryData.platform.toUpperCase()}</span>`;
+                    const levelBadge = `<span class="level-badge ${level.toLowerCase()}">${level}</span>`;
+                    answerEl.innerHTML = `
+                        <div class="answer-content">
+                            ${platformBadge}${levelBadge}
+                            <ul>${aTexts.map(a => `<li>${a}</li>`).join('')}</ul>
+                        </div>
+                    `;
+
+                    questionEl.addEventListener('click', () => {
+                        itemEl.classList.toggle('active');
+                    });
+
+                    itemEl.appendChild(questionEl);
+                    itemEl.appendChild(answerEl);
+                    itemsDiv.appendChild(itemEl);
+                });
+
+                categoryDiv.appendChild(header);
+                categoryDiv.appendChild(itemsDiv);
+                return categoryDiv;
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>

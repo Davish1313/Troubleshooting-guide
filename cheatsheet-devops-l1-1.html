@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheatsheet DevOps L1 — Jair</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #f78166;
+    --accent4: #d2a8ff;
+    --accent5: #ffa657;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --code-bg: #0d1117;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 { font-size: 18px; font-weight: 600; color: var(--accent); }
+  header span { color: var(--text-muted); font-size: 12px; }
+  nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+  nav a:hover { color: var(--accent); border-color: var(--accent); }
+  .container { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-left: auto;
+  }
+  .badge-blue { background: #1f3a5f; color: var(--accent); }
+  .badge-green { background: #1a3a24; color: var(--accent2); }
+  .badge-red { background: #3a1f1f; color: var(--accent3); }
+  .badge-purple { background: #2d1f3a; color: var(--accent4); }
+  .badge-orange { background: #3a2a1f; color: var(--accent5); }
+  .icon { font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  tr { border-bottom: 1px solid var(--border); }
+  tr:last-child { border-bottom: none; }
+  tr:hover { background: var(--surface2); }
+  td { padding: 8px 16px; vertical-align: top; }
+  td:first-child { width: 45%; }
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    color: var(--accent2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    display: inline-block;
+    white-space: pre;
+  }
+  .desc { color: var(--text-muted); font-size: 12px; }
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    padding: 8px 16px 4px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .full-width { grid-column: 1 / -1; }
+  .tip {
+    background: #1a2a1a;
+    border-left: 3px solid var(--accent2);
+    padding: 8px 12px;
+    margin: 8px 16px;
+    border-radius: 0 4px 4px 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .tip strong { color: var(--accent2); }
+  @media print {
+    nav { display: none; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ Cheatsheet DevOps L1</h1>
+  <span>Linux · Docker · Kubernetes · Ansible · Terraform · systemd · git · vim</span>
+  <nav>
+    <a href="#linux">Linux</a>
+    <a href="#docker">Docker</a>
+    <a href="#k8s">K8s</a>
+    <a href="#ansible">Ansible</a>
+    <a href="#terraform">Terraform</a>
+    <a href="#systemd">systemd</a>
+    <a href="#network">Red</a>
+    <a href="#git">git</a>
+    <a href="#vim">vim</a>
+    <a href="#logs">Logs</a>
+  </nav>
+</header>
+
+<div class="container">
+<div class="grid">
+
+<!-- ─── LINUX ARCHIVOS ─── -->
+<div class="card" id="linux">
+  <div class="card-header">
+    <span class="icon">🐧</span>
+    <h2>Linux — Archivos & Navegación</h2>
+    <span class="badge badge-blue">CORE</span>
+  </div>
+  <table>
+    <tr><td><code>ls -lah</code></td><td class="desc">Lista con permisos, tamaño human-readable, ocultos</td></tr>
+    <tr><td><code>find / -name "*.conf" 2>/dev/null</code></td><td class="desc">Busca archivos por nombre</td></tr>
+    <tr><td><code>find / -mmin -60</code></td><td class="desc">Archivos modificados en los últimos 60 min</td></tr>
+    <tr><td><code>du -sh *</code></td><td class="desc">Tamaño de cada item en directorio actual</td></tr>
+    <tr><td><code>df -h</code></td><td class="desc">Espacio en disco por partición</td></tr>
+    <tr><td><code>lsof +D /ruta</code></td><td class="desc">Procesos usando un directorio</td></tr>
+    <tr><td><code>lsof -p &lt;PID&gt;</code></td><td class="desc">Archivos abiertos por un proceso</td></tr>
+    <tr><td><code>stat archivo</code></td><td class="desc">Metadata detallada del archivo</td></tr>
+    <tr><td><code>ln -s /origen /destino</code></td><td class="desc">Symlink</td></tr>
+    <tr><td><code>chmod 644 archivo</code></td><td class="desc">rw-r--r-- (típico para configs)</td></tr>
+    <tr><td><code>chown user:group archivo</code></td><td class="desc">Cambiar propietario</td></tr>
+  </table>
+</div>
+
+<!-- ─── LINUX PROCESOS ─── -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">⚙️</span>
+    <h2>Linux — Procesos & Recursos</h2>
+    <span class="badge badge-blue">CORE</span>
+  </div>
+  <table>
+    <tr><td><code>ps aux | grep nginx</code></td><td class="desc">Buscar proceso específico</td></tr>
+    <tr><td><code>top -u www-data</code></td><td class="desc">Top filtrado por usuario</td></tr>
+    <tr><td><code>htop</code></td><td class="desc">Top interactivo (si está instalado)</td></tr>
+    <tr><td><code>kill -9 &lt;PID&gt;</code></td><td class="desc">Forzar terminar proceso</td></tr>
+    <tr><td><code>kill -15 &lt;PID&gt;</code></td><td class="desc">Terminar limpiamente (SIGTERM)</td></tr>
+    <tr><td><code>pkill -f "nombre"</code></td><td class="desc">Kill por nombre de proceso</td></tr>
+    <tr><td><code>free -h</code></td><td class="desc">RAM usada / disponible</td></tr>
+    <tr><td><code>vmstat 1 5</code></td><td class="desc">Stats de sistema cada 1s, 5 veces</td></tr>
+    <tr><td><code>iostat -xz 1</code></td><td class="desc">I/O por disco (requiere sysstat)</td></tr>
+    <tr><td><code>uptime</code></td><td class="desc">Carga del sistema (load average)</td></tr>
+    <tr><td><code>lsof -i :8080</code></td><td class="desc">Qué proceso escucha en puerto 8080</td></tr>
+  </table>
+</div>
+
+<!-- ─── LINUX TEXTO ─── -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">📄</span>
+    <h2>Linux — Texto & Búsqueda</h2>
+    <span class="badge badge-blue">CORE</span>
+  </div>
+  <table>
+    <tr><td><code>grep -r "error" /var/log/</code></td><td class="desc">Buscar recursivo en logs</td></tr>
+    <tr><td><code>grep -i "failed" app.log</code></td><td class="desc">Case-insensitive</td></tr>
+    <tr><td><code>grep -n "timeout" app.log</code></td><td class="desc">Con número de línea</td></tr>
+    <tr><td><code>grep -v "DEBUG"</code></td><td class="desc">Excluir líneas con DEBUG</td></tr>
+    <tr><td><code>grep -A 5 -B 5 "ERROR"</code></td><td class="desc">5 líneas antes y después del match</td></tr>
+    <tr><td><code>tail -f /var/log/syslog</code></td><td class="desc">Seguir log en tiempo real</td></tr>
+    <tr><td><code>tail -n 100 archivo.log</code></td><td class="desc">Últimas 100 líneas</td></tr>
+    <tr><td><code>awk '{print $1,$4}' log</code></td><td class="desc">Imprimir columnas 1 y 4</td></tr>
+    <tr><td><code>awk -F: '{print $1}' /etc/passwd</code></td><td class="desc">Separador personalizado</td></tr>
+    <tr><td><code>sed 's/foo/bar/g' archivo</code></td><td class="desc">Reemplazar texto</td></tr>
+    <tr><td><code>sort | uniq -c | sort -rn</code></td><td class="desc">Contar ocurrencias únicas</td></tr>
+    <tr><td><code>wc -l archivo</code></td><td class="desc">Contar líneas</td></tr>
+    <tr><td><code>cut -d',' -f2 csv</code></td><td class="desc">Extraer columna 2 de CSV</td></tr>
+  </table>
+</div>
+
+<!-- ─── LINUX USUARIOS ─── -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">👤</span>
+    <h2>Linux — Usuarios & Permisos</h2>
+    <span class="badge badge-blue">CORE</span>
+  </div>
+  <table>
+    <tr><td><code>whoami</code></td><td class="desc">Usuario actual</td></tr>
+    <tr><td><code>id usuario</code></td><td class="desc">UID, GID y grupos del usuario</td></tr>
+    <tr><td><code>groups usuario</code></td><td class="desc">Grupos del usuario</td></tr>
+    <tr><td><code>sudo -l -U usuario</code></td><td class="desc">Qué puede hacer con sudo</td></tr>
+    <tr><td><code>useradd -m -s /bin/bash u</code></td><td class="desc">Crear usuario con home y shell</td></tr>
+    <tr><td><code>passwd usuario</code></td><td class="desc">Cambiar contraseña</td></tr>
+    <tr><td><code>usermod -aG docker jair</code></td><td class="desc">Agregar a grupo (sin quitar otros)</td></tr>
+    <tr><td><code>last</code></td><td class="desc">Historial de logins</td></tr>
+    <tr><td><code>lastlog</code></td><td class="desc">Último login de cada usuario</td></tr>
+    <tr><td><code>w</code></td><td class="desc">Usuarios conectados ahora + actividad</td></tr>
+    <tr><td><code>visudo</code></td><td class="desc">Editar sudoers de forma segura</td></tr>
+  </table>
+</div>
+
+<!-- ─── DOCKER ─── -->
+<div class="card" id="docker">
+  <div class="card-header">
+    <span class="icon">🐳</span>
+    <h2>Docker — Contenedores</h2>
+    <span class="badge badge-blue">L1</span>
+  </div>
+  <div class="section-title">Diagnóstico (más usado en L1)</div>
+  <table>
+    <tr><td><code>docker ps</code></td><td class="desc">Contenedores corriendo</td></tr>
+    <tr><td><code>docker ps -a</code></td><td class="desc">Todos (incluyendo detenidos)</td></tr>
+    <tr><td><code>docker logs &lt;name&gt; --tail 50</code></td><td class="desc">Últimas 50 líneas de log</td></tr>
+    <tr><td><code>docker logs -f &lt;name&gt;</code></td><td class="desc">Follow logs en tiempo real</td></tr>
+    <tr><td><code>docker inspect &lt;name&gt;</code></td><td class="desc">Config completa en JSON</td></tr>
+    <tr><td><code>docker stats</code></td><td class="desc">CPU/RAM en tiempo real</td></tr>
+    <tr><td><code>docker exec -it &lt;name&gt; bash</code></td><td class="desc">Shell interactivo dentro del contenedor</td></tr>
+    <tr><td><code>docker exec &lt;name&gt; cat /etc/hosts</code></td><td class="desc">Ejecutar comando sin shell interactivo</td></tr>
+  </table>
+  <div class="section-title">Operaciones</div>
+  <table>
+    <tr><td><code>docker restart &lt;name&gt;</code></td><td class="desc">Reiniciar contenedor</td></tr>
+    <tr><td><code>docker stop &lt;name&gt;</code></td><td class="desc">Detener limpiamente</td></tr>
+    <tr><td><code>docker rm &lt;name&gt;</code></td><td class="desc">Eliminar contenedor detenido</td></tr>
+    <tr><td><code>docker pull &lt;image&gt;:&lt;tag&gt;</code></td><td class="desc">Bajar imagen</td></tr>
+    <tr><td><code>docker images</code></td><td class="desc">Imágenes locales</td></tr>
+    <tr><td><code>docker rmi &lt;image&gt;</code></td><td class="desc">Eliminar imagen</td></tr>
+  </table>
+  <div class="section-title">Limpieza</div>
+  <table>
+    <tr><td><code>docker system prune</code></td><td class="desc">Limpia contenedores/redes/imágenes huérfanas</td></tr>
+    <tr><td><code>docker volume ls</code></td><td class="desc">Listar volúmenes</td></tr>
+    <tr><td><code>docker network ls</code></td><td class="desc">Listar redes</td></tr>
+  </table>
+  <div class="tip"><strong>Tip L1:</strong> Si el contenedor no arranca → <code>docker logs</code> primero, luego <code>docker inspect</code> para ver exit code y env vars.</div>
+</div>
+
+<!-- ─── DOCKER COMPOSE ─── -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">🐳</span>
+    <h2>Docker Compose</h2>
+    <span class="badge badge-blue">L1</span>
+  </div>
+  <table>
+    <tr><td><code>docker compose up -d</code></td><td class="desc">Levantar stack en background</td></tr>
+    <tr><td><code>docker compose down</code></td><td class="desc">Bajar stack (preserva volúmenes)</td></tr>
+    <tr><td><code>docker compose down -v</code></td><td class="desc">Bajar stack + eliminar volúmenes</td></tr>
+    <tr><td><code>docker compose ps</code></td><td class="desc">Estado de servicios del stack</td></tr>
+    <tr><td><code>docker compose logs -f web</code></td><td class="desc">Logs de servicio específico</td></tr>
+    <tr><td><code>docker compose restart web</code></td><td class="desc">Reiniciar servicio específico</td></tr>
+    <tr><td><code>docker compose pull</code></td><td class="desc">Actualizar imágenes</td></tr>
+    <tr><td><code>docker compose config</code></td><td class="desc">Validar/ver compose file resuelto</td></tr>
+    <tr><td><code>docker compose exec web bash</code></td><td class="desc">Shell en servicio del stack</td></tr>
+  </table>
+  <div class="tip"><strong>Tip:</strong> <code>docker compose config</code> muestra las variables de entorno resueltas — útil para debuggear configuración.</div>
+</div>
+
+<!-- ─── KUBERNETES DIAGNÓSTICO ─── -->
+<div class="card" id="k8s">
+  <div class="card-header">
+    <span class="icon">☸️</span>
+    <h2>Kubernetes — Diagnóstico L1</h2>
+    <span class="badge badge-green">CRÍTICO</span>
+  </div>
+  <div class="section-title">GET — Ver recursos</div>
+  <table>
+    <tr><td><code>kubectl get pods -n &lt;ns&gt;</code></td><td class="desc">Pods en namespace</td></tr>
+    <tr><td><code>kubectl get pods -A</code></td><td class="desc">Pods en TODOS los namespaces</td></tr>
+    <tr><td><code>kubectl get pods -o wide</code></td><td class="desc">Con IP y nodo asignado</td></tr>
+    <tr><td><code>kubectl get nodes</code></td><td class="desc">Estado de nodos del cluster</td></tr>
+    <tr><td><code>kubectl get svc -n &lt;ns&gt;</code></td><td class="desc">Services</td></tr>
+    <tr><td><code>kubectl get deployments -n &lt;ns&gt;</code></td><td class="desc">Deployments</td></tr>
+    <tr><td><code>kubectl get all -n &lt;ns&gt;</code></td><td class="desc">Todo en el namespace</td></tr>
+  </table>
+  <div class="section-title">DESCRIBE & LOGS — Diagnóstico profundo</div>
+  <table>
+    <tr><td><code>kubectl describe pod &lt;pod&gt; -n &lt;ns&gt;</code></td><td class="desc">Info completa + Events (aquí están los errores)</td></tr>
+    <tr><td><code>kubectl describe node &lt;node&gt;</code></td><td class="desc">Recursos del nodo, taints, condiciones</td></tr>
+    <tr><td><code>kubectl logs &lt;pod&gt; -n &lt;ns&gt;</code></td><td class="desc">Logs del pod</td></tr>
+    <tr><td><code>kubectl logs &lt;pod&gt; --previous</code></td><td class="desc">Logs del contenedor anterior (tras crash)</td></tr>
+    <tr><td><code>kubectl logs -f &lt;pod&gt; -n &lt;ns&gt;</code></td><td class="desc">Follow logs</td></tr>
+    <tr><td><code>kubectl logs &lt;pod&gt; -c &lt;container&gt;</code></td><td class="desc">Pod con múltiples contenedores</td></tr>
+    <tr><td><code>kubectl get events -n &lt;ns&gt; --sort-by='.lastTimestamp'</code></td><td class="desc">Eventos ordenados por tiempo</td></tr>
+  </table>
+  <div class="section-title">EXEC & DEBUG</div>
+  <table>
+    <tr><td><code>kubectl exec -it &lt;pod&gt; -n &lt;ns&gt; -- bash</code></td><td class="desc">Shell dentro del pod</td></tr>
+    <tr><td><code>kubectl exec &lt;pod&gt; -- cat /etc/config</code></td><td class="desc">Ejecutar comando en pod</td></tr>
+    <tr><td><code>kubectl top pods -n &lt;ns&gt;</code></td><td class="desc">CPU/RAM de pods (requiere metrics-server)</td></tr>
+    <tr><td><code>kubectl top nodes</code></td><td class="desc">CPU/RAM de nodos</td></tr>
+  </table>
+  <div class="tip"><strong>Flujo L1:</strong> Estado raro → <code>get pods</code> → <code>describe pod</code> (leer sección Events) → <code>logs --previous</code> → escalar si no resuelves.</div>
+</div>
+
+<!-- ─── K8S ESTADOS ─── -->
+<div class="card">
+  <div class="card-header">
+    <span class="icon">☸️</span>
+    <h2>Kubernetes — Estados & Causas</h2>
+    <span class="badge badge-green">CRÍTICO</span>
+  </div>
+  <table>
+    <tr>
+      <td><code style="color:#f78166">CrashLoopBackOff</code></td>
+      <td class="desc">El contenedor arranca y muere repetidamente. Ver <code>logs --previous</code> para causa.</td>
+    </tr>
+    <tr>
+      <td><code style="color:#f78166">OOMKilled</code></td>
+      <td class="desc">Killed por falta de RAM. Ver limits en <code>describe pod</code>. Escalar a L2/L3.</td>
+    </tr>
+    <tr>
+      <td><code style="color:#ffa657">Pending</code></td>
+      <td class="desc">No puede schedulearse. Causas: sin nodos con recursos, taints, PVC no bound.</td>
+    </tr>
+    <tr>
+      <td><code style="color:#ffa657">ImagePullBackOff</code></td>
+      <td class="desc">No puede bajar la imagen. Verificar nombre/tag y credenciales de registry.</td>
+    </tr>
+    <tr>
+      <td><code style="color:#ffa657">ErrImagePull</code></td>
+      <td class="desc">Mismo que arriba — primer intento fallido antes de entrar en backoff.</td>
+    </tr>
+    <tr>
+      <td><code style="color:#d2a8ff">Terminating</code></td>
+      <td class="desc">Quedó en Terminating: puede tener finalizers. Revisar con <code>describe</code>.</td>
+    </tr>
+    <tr>
+      <td><code style="color:#3fb950">Running</code></td>
+      <td class="desc">Corriendo. Si hay problemas igualmente → revisar logs.</td>
+    </tr>
+    <tr>
+      <td><code style="color:#3fb950">Completed</code></td>
+      <td class="desc">Job/Pod que terminó exitosamente (exit 0).</td>
+    </tr>
+  </table>
+  <div class="section-title">Namespaces & Contextos</div>
+  <table>
+    <tr><td><code>kubectl config get-contexts</code></td><td class="desc">Ver clusters disponibles</td></tr>
+    <tr><td><code>kubectl config use-context &lt;ctx&gt;</code></td><td class="desc">Cambiar de cluster</td></tr>
+    <tr><td><code>kubectl config current-context</code></td><td class="desc">Cluster activo</td></tr>
+    <tr><td><code>kubectl get ns</code></td><td class="desc">Listar namespaces</td></tr>
+  </table>
+</div>
+
+<!-- ─── SYSTEMD ─── -->
+<div class="card" id="systemd">
+  <div class="card-header">
+    <span class="icon">⚙️</span>
+    <h2>systemd — Servicios</h2>
+    <span class="badge badge-orange">SYSADMIN</span>
+  </div>
+  <table>
+    <tr><td><code>systemctl status nginx</code></td><td class="desc">Estado del servicio</td></tr>
+    <tr><td><code>systemctl start nginx</code></td><td class="desc">Iniciar</td></tr>
+    <tr><td><code>systemctl stop nginx</code></td><td class="desc">Detener</td></tr>
+    <tr><td><code>systemctl restart nginx</code></td><td class="desc">Reiniciar</td></tr>
+    <tr><td><code>systemctl reload nginx</code></td><td class="desc">Recargar config sin bajar el servicio</td></tr>
+    <tr><td><code>systemctl enable nginx</code></td><td class="desc">Habilitar en arranque</td></tr>
+    <tr><td><code>systemctl disable nginx</code></td><td class="desc">Deshabilitar en arranque</td></tr>
+    <tr><td><code>systemctl is-active nginx</code></td><td class="desc">Retorna active/inactive (útil en scripts)</td></tr>
+    <tr><td><code>systemctl list-units --failed</code></td><td class="desc">Servicios fallidos</td></tr>
+    <tr><td><code>systemctl daemon-reload</code></td><td class="desc">Recargar tras modificar unit files</td></tr>
+  </table>
+  <div class="section-title">journald — Logs del sistema</div>
+  <table>
+    <tr><td><code>journalctl -u nginx -n 50</code></td><td class="desc">Últimas 50 líneas de un servicio</td></tr>
+    <tr><td><code>journalctl -u nginx -f</code></td><td class="desc">Follow logs de servicio</td></tr>
+    <tr><td><code>journalctl -u nginx --since "1 hour ago"</code></td><td class="desc">Logs de la última hora</td></tr>
+    <tr><td><code>journalctl -p err -n 50</code></td><td class="desc">Solo errores del sistema</td></tr>
+    <tr><td><code>journalctl --disk-usage</code></td><td class="desc">Espacio usado por logs</td></tr>
+  </table>
+</div>
+
+<!-- ─── REDES ─── -->
+<div class="card" id="network">
+  <div class="card-header">
+    <span class="icon">🌐</span>
+    <h2>Red & Conectividad</h2>
+    <span class="badge badge-orange">SYSADMIN</span>
+  </div>
+  <table>
+    <tr><td><code>ip a</code></td><td class="desc">IPs de todas las interfaces</td></tr>
+    <tr><td><code>ip r</code></td><td class="desc">Tabla de rutas</td></tr>
+    <tr><td><code>ss -tlnp</code></td><td class="desc">Puertos escuchando + proceso</td></tr>
+    <tr><td><code>ss -s</code></td><td class="desc">Estadísticas de sockets</td></tr>
+    <tr><td><code>netstat -tlnp</code></td><td class="desc">Alternativa clásica a ss</td></tr>
+    <tr><td><code>ping -c 4 8.8.8.8</code></td><td class="desc">Test conectividad básica</td></tr>
+    <tr><td><code>traceroute 8.8.8.8</code></td><td class="desc">Ruta de paquetes</td></tr>
+    <tr><td><code>dig google.com</code></td><td class="desc">Consulta DNS completa</td></tr>
+    <tr><td><code>dig +short google.com</code></td><td class="desc">Solo la IP</td></tr>
+    <tr><td><code>nslookup google.com</code></td><td class="desc">DNS alternativo</td></tr>
+    <tr><td><code>curl -v https://api.example.com</code></td><td class="desc">Test HTTP verbose</td></tr>
+    <tr><td><code>curl -I https://example.com</code></td><td class="desc">Solo headers HTTP</td></tr>
+    <tr><td><code>curl -o /dev/null -s -w "%{http_code}" url</code></td><td class="desc">Solo código HTTP (200, 404, etc)</td></tr>
+    <tr><td><code>nc -zv host 443</code></td><td class="desc">Test de puerto TCP</td></tr>
+    <tr><td><code>tcpdump -i eth0 port 80</code></td><td class="desc">Capturar tráfico en puerto 80</td></tr>
+  </table>
+</div>
+
+<!-- ─── GIT ─── -->
+<div class="card" id="git">
+  <div class="card-header">
+    <span class="icon">🌿</span>
+    <h2>Git — Operaciones Comunes</h2>
+    <span class="badge badge-purple">DEV</span>
+  </div>
+  <table>
+    <tr><td><code>git status</code></td><td class="desc">Estado del repositorio</td></tr>
+    <tr><td><code>git log --oneline -10</code></td><td class="desc">Últimos 10 commits resumidos</td></tr>
+    <tr><td><code>git diff</code></td><td class="desc">Cambios no staged</td></tr>
+    <tr><td><code>git diff --staged</code></td><td class="desc">Cambios staged (listos para commit)</td></tr>
+    <tr><td><code>git add -p</code></td><td class="desc">Stage cambios interactivo (por hunks)</td></tr>
+    <tr><td><code>git commit -m "mensaje"</code></td><td class="desc">Commit con mensaje</td></tr>
+    <tr><td><code>git push origin main</code></td><td class="desc">Push a rama main</td></tr>
+    <tr><td><code>git pull --rebase</code></td><td class="desc">Pull con rebase (evita merge commits)</td></tr>
+    <tr><td><code>git checkout -b feature/nueva</code></td><td class="desc">Crear y cambiar a nueva rama</td></tr>
+    <tr><td><code>git stash</code></td><td class="desc">Guardar cambios temporalmente</td></tr>
+    <tr><td><code>git stash pop</code></td><td class="desc">Recuperar cambios guardados</td></tr>
+    <tr><td><code>git reset --hard HEAD</code></td><td class="desc">⚠️ Descartar TODOS los cambios locales</td></tr>
+    <tr><td><code>git blame archivo</code></td><td class="desc">Ver quién escribió cada línea</td></tr>
+    <tr><td><code>git clone &lt;url&gt; --depth 1</code></td><td class="desc">Clonar solo último commit (más rápido)</td></tr>
+  </table>
+</div>
+
+<!-- ─── VIM ─── -->
+<div class="card" id="vim">
+  <div class="card-header">
+    <span class="icon">📝</span>
+    <h2>Vim — Supervivencia</h2>
+    <span class="badge badge-red">MUST KNOW</span>
+  </div>
+  <div class="section-title">Modos</div>
+  <table>
+    <tr><td><code>i</code></td><td class="desc">Entrar a modo INSERT (escribir)</td></tr>
+    <tr><td><code>ESC</code></td><td class="desc">Volver a modo NORMAL</td></tr>
+    <tr><td><code>v</code></td><td class="desc">Modo VISUAL (selección)</td></tr>
+    <tr><td><code>:</code></td><td class="desc">Modo COMANDO</td></tr>
+  </table>
+  <div class="section-title">Guardar & Salir</div>
+  <table>
+    <tr><td><code>:w</code></td><td class="desc">Guardar</td></tr>
+    <tr><td><code>:q</code></td><td class="desc">Salir (si no hay cambios)</td></tr>
+    <tr><td><code>:wq</code></td><td class="desc">Guardar y salir</td></tr>
+    <tr><td><code>:q!</code></td><td class="desc">Salir SIN guardar (forzado)</td></tr>
+    <tr><td><code>:wq!</code></td><td class="desc">Guardar y salir (forzado)</td></tr>
+  </table>
+  <div class="section-title">Navegación & Edición</div>
+  <table>
+    <tr><td><code>gg / G</code></td><td class="desc">Inicio / final del archivo</td></tr>
+    <tr><td><code>:50</code></td><td class="desc">Ir a línea 50</td></tr>
+    <tr><td><code>/texto</code></td><td class="desc">Buscar texto (n = siguiente)</td></tr>
+    <tr><td><code>:%s/foo/bar/g</code></td><td class="desc">Reemplazar en todo el archivo</td></tr>
+    <tr><td><code>dd</code></td><td class="desc">Borrar línea actual</td></tr>
+    <tr><td><code>yy</code></td><td class="desc">Copiar línea</td></tr>
+    <tr><td><code>p</code></td><td class="desc">Pegar</td></tr>
+    <tr><td><code>u</code></td><td class="desc">Deshacer</td></tr>
+    <tr><td><code>Ctrl+r</code></td><td class="desc">Rehacer</td></tr>
+  </table>
+</div>
+
+<!-- ─── LOGS ─── -->
+<div class="card" id="logs">
+  <div class="card-header">
+    <span class="icon">📋</span>
+    <h2>Logs — Rutas Comunes</h2>
+    <span class="badge badge-orange">SYSADMIN</span>
+  </div>
+  <table>
+    <tr><td><code>/var/log/syslog</code></td><td class="desc">Log general del sistema (Debian/Ubuntu)</td></tr>
+    <tr><td><code>/var/log/messages</code></td><td class="desc">Log general (RHEL/CentOS/Rocky)</td></tr>
+    <tr><td><code>/var/log/auth.log</code></td><td class="desc">Autenticación SSH, sudo, su</td></tr>
+    <tr><td><code>/var/log/kern.log</code></td><td class="desc">Mensajes del kernel</td></tr>
+    <tr><td><code>/var/log/nginx/error.log</code></td><td class="desc">Errores de Nginx</td></tr>
+    <tr><td><code>/var/log/nginx/access.log</code></td><td class="desc">Access log de Nginx</td></tr>
+    <tr><td><code>/var/log/apache2/error.log</code></td><td class="desc">Errores de Apache</td></tr>
+    <tr><td><code>/var/log/docker/</code></td><td class="desc">Logs del daemon Docker</td></tr>
+    <tr><td><code>/var/log/dpkg.log</code></td><td class="desc">Historial de paquetes apt</td></tr>
+    <tr><td><code>dmesg | tail -20</code></td><td class="desc">Mensajes recientes del kernel (hardware, disco)</td></tr>
+  </table>
+  <div class="section-title">SSH</div>
+  <table>
+    <tr><td><code>ssh -i ~/.ssh/key user@host</code></td><td class="desc">Conectar con llave específica</td></tr>
+    <tr><td><code>ssh -p 2222 user@host</code></td><td class="desc">Puerto personalizado</td></tr>
+    <tr><td><code>ssh -L 8080:localhost:80 user@host</code></td><td class="desc">Tunnel local → remoto</td></tr>
+    <tr><td><code>ssh -v user@host</code></td><td class="desc">Verbose — debug de conexión</td></tr>
+    <tr><td><code>ssh-copy-id user@host</code></td><td class="desc">Copiar llave pública al servidor</td></tr>
+  </table>
+</div>
+
+<!-- ─── BASH TIPS ─── -->
+<div class="card full-width">
+  <div class="card-header">
+    <span class="icon">🔧</span>
+    <h2>Bash — Tips de Productividad</h2>
+    <span class="badge badge-purple">SHORTCUTS</span>
+  </div>
+  <table>
+    <tr>
+      <td><code>Ctrl+R</code></td>
+      <td class="desc">Búsqueda reversa en historial (el más útil)</td>
+    </tr>
+    <tr>
+      <td><code>!!</code></td>
+      <td class="desc">Repetir último comando. <code>sudo !!</code> — repetir con sudo</td>
+    </tr>
+    <tr>
+      <td><code>!$</code></td>
+      <td class="desc">Último argumento del comando anterior</td>
+    </tr>
+    <tr>
+      <td><code>Ctrl+A / Ctrl+E</code></td>
+      <td class="desc">Inicio / final de línea</td>
+    </tr>
+    <tr>
+      <td><code>Ctrl+W</code></td>
+      <td class="desc">Borrar palabra anterior</td>
+    </tr>
+    <tr>
+      <td><code>comando &gt; out.txt 2&gt;&1</code></td>
+      <td class="desc">Redirigir stdout + stderr al archivo</td>
+    </tr>
+    <tr>
+      <td><code>comando1 && comando2</code></td>
+      <td class="desc">Ejecutar cmd2 solo si cmd1 tuvo éxito</td>
+    </tr>
+    <tr>
+      <td><code>comando1 || comando2</code></td>
+      <td class="desc">Ejecutar cmd2 solo si cmd1 falló</td>
+    </tr>
+    <tr>
+      <td><code>watch -n 2 "docker ps"</code></td>
+      <td class="desc">Ejecutar comando cada 2 segundos</td>
+    </tr>
+    <tr>
+      <td><code>history | grep docker</code></td>
+      <td class="desc">Buscar en historial de comandos</td>
+    </tr>
+    <tr>
+      <td><code>alias k='kubectl'</code></td>
+      <td class="desc">Alias para kubectl (agregar a ~/.bashrc)</td>
+    </tr>
+    <tr>
+      <td><code>export KUBECONFIG=~/.kube/config</code></td>
+      <td class="desc">Apuntar kubectl a config específica</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ─── ANSIBLE ─── -->
+<div class="card" id="ansible">
+  <div class="card-header">
+    <span class="icon">🤖</span>
+    <h2>Ansible — Comandos Clave</h2>
+    <span class="badge badge-orange">IaC</span>
+  </div>
+  <div class="section-title">Ejecución</div>
+  <table>
+    <tr><td><code>ansible all -m ping -i inventory</code></td><td class="desc">Test conectividad a todos los hosts</td></tr>
+    <tr><td><code>ansible-playbook site.yml -i inventory</code></td><td class="desc">Ejecutar playbook</td></tr>
+    <tr><td><code>ansible-playbook site.yml --check</code></td><td class="desc">Dry-run (no aplica cambios)</td></tr>
+    <tr><td><code>ansible-playbook site.yml --diff</code></td><td class="desc">Muestra diffs de archivos modificados</td></tr>
+    <tr><td><code>ansible-playbook site.yml --check --diff</code></td><td class="desc">Dry-run + diffs (combo más útil)</td></tr>
+    <tr><td><code>ansible-playbook site.yml -l web01</code></td><td class="desc">Limitar a host específico</td></tr>
+    <tr><td><code>ansible-playbook site.yml -t hardening</code></td><td class="desc">Ejecutar solo tasks con tag</td></tr>
+    <tr><td><code>ansible-playbook site.yml --skip-tags debug</code></td><td class="desc">Omitir tasks con tag</td></tr>
+    <tr><td><code>ansible-playbook site.yml -v / -vv / -vvv</code></td><td class="desc">Verbosidad (aumenta debug)</td></tr>
+    <tr><td><code>ansible-playbook site.yml -e "env=prod"</code></td><td class="desc">Pasar variable extra en CLI</td></tr>
+  </table>
+  <div class="section-title">Ad-hoc (comandos rápidos sin playbook)</div>
+  <table>
+    <tr><td><code>ansible web -m shell -a "uptime" -i inv</code></td><td class="desc">Ejecutar comando shell en grupo</td></tr>
+    <tr><td><code>ansible all -m gather_facts -i inv</code></td><td class="desc">Recolectar facts de hosts</td></tr>
+    <tr><td><code>ansible web -m copy -a "src=f dest=/tmp/f"</code></td><td class="desc">Copiar archivo a hosts</td></tr>
+    <tr><td><code>ansible web -m service -a "name=nginx state=restarted"</code></td><td class="desc">Reiniciar servicio en grupo</td></tr>
+  </table>
+  <div class="section-title">Inventario & Debug</div>
+  <table>
+    <tr><td><code>ansible-inventory -i inventory --list</code></td><td class="desc">Ver inventario como JSON</td></tr>
+    <tr><td><code>ansible-inventory -i inventory --graph</code></td><td class="desc">Ver grupos en árbol</td></tr>
+    <tr><td><code>ansible web01 -m debug -a "var=ansible_facts" -i inv</code></td><td class="desc">Ver facts de un host</td></tr>
+    <tr><td><code>ansible-vault encrypt vars/secrets.yml</code></td><td class="desc">Cifrar archivo con vault</td></tr>
+    <tr><td><code>ansible-vault view vars/secrets.yml</code></td><td class="desc">Ver archivo cifrado</td></tr>
+    <tr><td><code>ansible-playbook site.yml --ask-vault-pass</code></td><td class="desc">Ejecutar pidiendo password de vault</td></tr>
+  </table>
+  <div class="tip"><strong>Tip:</strong> Siempre usa <code>--check --diff</code> antes de aplicar en producción. Si el playbook tiene <code>gather_facts: false</code> el <code>--check</code> puede fallar en módulos que dependen de facts.</div>
+</div>
+
+<!-- ─── TERRAFORM / OPENTOFU ─── -->
+<div class="card" id="terraform">
+  <div class="card-header">
+    <span class="icon">🏗️</span>
+    <h2>Terraform / OpenTofu</h2>
+    <span class="badge badge-purple">IaC</span>
+  </div>
+  <div class="section-title">Flujo básico</div>
+  <table>
+    <tr><td><code>terraform init</code></td><td class="desc">Inicializar directorio (descarga providers/modules)</td></tr>
+    <tr><td><code>terraform validate</code></td><td class="desc">Validar sintaxis HCL (sin conectar al provider)</td></tr>
+    <tr><td><code>terraform fmt</code></td><td class="desc">Formatear archivos .tf</td></tr>
+    <tr><td><code>terraform plan</code></td><td class="desc">Ver qué cambios se aplicarán (dry-run)</td></tr>
+    <tr><td><code>terraform plan -out=tfplan</code></td><td class="desc">Guardar plan para aplicar exactamente eso</td></tr>
+    <tr><td><code>terraform apply</code></td><td class="desc">Aplicar cambios (pide confirmación)</td></tr>
+    <tr><td><code>terraform apply -auto-approve</code></td><td class="desc">Aplicar sin confirmación (⚠️ cuidado en prod)</td></tr>
+    <tr><td><code>terraform apply tfplan</code></td><td class="desc">Aplicar plan guardado</td></tr>
+    <tr><td><code>terraform destroy</code></td><td class="desc">Destruir toda la infraestructura del state</td></tr>
+  </table>
+  <div class="section-title">State & Debug</div>
+  <table>
+    <tr><td><code>terraform show</code></td><td class="desc">Ver estado actual (resources)</td></tr>
+    <tr><td><code>terraform state list</code></td><td class="desc">Listar recursos en el state</td></tr>
+    <tr><td><code>terraform state show aws_instance.web</code></td><td class="desc">Detalle de un recurso en state</td></tr>
+    <tr><td><code>terraform output</code></td><td class="desc">Ver outputs del módulo</td></tr>
+    <tr><td><code>terraform output -json</code></td><td class="desc">Outputs en JSON (útil para scripts)</td></tr>
+    <tr><td><code>terraform refresh</code></td><td class="desc">Sincronizar state con infraestructura real</td></tr>
+    <tr><td><code>terraform import TYPE.NAME id</code></td><td class="desc">Importar recurso existente al state</td></tr>
+    <tr><td><code>terraform state rm TYPE.NAME</code></td><td class="desc">Quitar recurso del state (sin destruirlo)</td></tr>
+  </table>
+  <div class="section-title">Variables & Workspace</div>
+  <table>
+    <tr><td><code>terraform plan -var="region=us-east-1"</code></td><td class="desc">Pasar variable en CLI</td></tr>
+    <tr><td><code>terraform plan -var-file="prod.tfvars"</code></td><td class="desc">Usar archivo de variables</td></tr>
+    <tr><td><code>terraform workspace list</code></td><td class="desc">Listar workspaces</td></tr>
+    <tr><td><code>terraform workspace new staging</code></td><td class="desc">Crear workspace</td></tr>
+    <tr><td><code>terraform workspace select prod</code></td><td class="desc">Cambiar de workspace</td></tr>
+    <tr><td><code>TF_LOG=DEBUG terraform apply</code></td><td class="desc">Máximo debug (logs muy verbosos)</td></tr>
+  </table>
+  <div class="tip"><strong>Regla de oro:</strong> <code>plan</code> primero, siempre. Nunca <code>apply -auto-approve</code> en producción sin revisar el plan guardado. El state es la fuente de verdad — no lo edites a mano.</div>
+</div>
+
+</div><!-- end grid -->
+</div><!-- end container -->
+
+</body>
+</html>
