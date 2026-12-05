@@ -1,0 +1,794 @@
+[
+ {
+  "cat": "onedrive",
+  "id": "onedrive-no-sincroniza",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [
+   "windows",
+   "macos"
+  ],
+  "q": {
+   "es": "¿OneDrive queda en \"procesando cambios\" o no sincroniza?",
+   "en": "OneDrive stays on \"processing changes\" or will not sync?"
+  },
+  "why": {
+   "es": "El cliente sincroniza por delta; un archivo bloqueado, una ruta larga o credenciales vencidas detienen toda la cola.",
+   "en": "The client syncs by delta; one locked file, a long path, or expired credentials stalls the whole queue."
+  },
+  "triage": [
+   {
+    "es": "¿Falla un archivo concreto o nada se sincroniza?",
+    "en": "Does one file fail or does nothing sync?"
+   },
+   {
+    "es": "¿La ruta supera 260 caracteres o el archivo está abierto en otro programa?",
+    "en": "Is the path over 260 characters, or the file open in another app?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver el estado y los errores del cliente",
+    "en": "Check client status and errors",
+    "cmd": "%localappdata%\\Microsoft\\OneDrive\\OneDrive.exe /status"
+   },
+   {
+    "es": "Comprobar archivos con nombre o ruta inválida (`#`, `%`, ruta larga)",
+    "en": "Check for invalid file names or long paths (`#`, `%`, long path)"
+   },
+   {
+    "es": "Revisar si el usuario cambió contraseña o si la sesión expiró",
+    "en": "Check whether the password changed or the session expired"
+   }
+  ],
+  "cause": {
+   "es": "Archivo bloqueado/ruta larga, cuota llena, o token de sesión vencido tras cambio de contraseña.",
+   "en": "Locked file/long path, full quota, or an expired session token after a password change."
+  },
+  "fix": [
+   {
+    "es": "Cerrar el archivo y reiniciar el cliente",
+    "en": "Close the file and restart the client"
+   },
+   {
+    "es": "Renombrar o mover el archivo problemático y reanudar",
+    "en": "Rename or move the problem file and resume"
+   }
+  ],
+  "verify": {
+   "es": "El ícono muestra sincronizado y el archivo aparece en la web.",
+   "en": "The icon shows synced and the file appears on the web."
+  },
+  "escalate": {
+   "es": "Si la cola no avanza con la sesión válida, revisar la biblioteca de SharePoint: puede ser throttling del tenant.",
+   "en": "If the queue stalls with a valid session, check the SharePoint library: it may be tenant throttling."
+  },
+  "prevent": [
+   {
+    "es": "Habilitar rutas largas y excluir archivos temporales del sync.",
+    "en": "Enable long paths and exclude temp files from sync."
+   }
+  ],
+  "tags": [
+   "onedrive",
+   "processing changes",
+   "sync",
+   "quota"
+  ]
+ },
+ {
+  "cat": "onedrive",
+  "id": "onedrive-conflicto",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [
+   "windows",
+   "macos"
+  ],
+  "q": {
+   "es": "¿Aparecen archivos \"copia en conflicto\" duplicados?",
+   "en": "\"Conflict copy\" duplicates keep appearing?"
+  },
+  "why": {
+   "es": "Dos escrituras sobre el mismo archivo sin resolver la versión: OneDrive conserva ambas y marca conflicto.",
+   "en": "Two writes to the same file without resolving a version: OneDrive keeps both and flags a conflict."
+  },
+  "triage": [
+   {
+    "es": "¿Dos personas editan el mismo archivo a diario?",
+    "en": "Do two people edit the same file daily?"
+   },
+   {
+    "es": "¿El archivo es una base de datos, PST o `.exe`?",
+    "en": "Is the file a database, PST or `.exe`?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Listar las copias y comparar fecha de modificación",
+    "en": "List the copies and compare modified dates"
+   },
+   {
+    "es": "Ver si el archivo está en una biblioteca o fuera de ella",
+    "en": "Check whether the file lives in a library or outside it"
+   },
+   {
+    "es": "Revisar si hay sincronización desde dos equipos con nombre igual",
+    "en": "Check whether two machines with the same name are syncing"
+   }
+  ],
+  "cause": {
+   "es": "Edición simultánea, archivo que no soporta coautoría (xls antiguo, accdb) o cliente desactualizado.",
+   "en": "Concurrent editing, a file that does not support co-authoring (old xls, accdb), or an outdated client."
+  },
+  "fix": [
+   {
+    "es": "Consolidar la versión buena y borrar la copia en conflicto",
+    "en": "Consolidate the good version and delete the conflict copy"
+   },
+   {
+    "es": "Mover archivos que no soportan coautoría a una biblioteca sin sync",
+    "en": "Move non-coauthoring files to a library without sync"
+   }
+  ],
+  "verify": {
+   "es": "Una sola versión del archivo y el historial muestra una edición reciente.",
+   "en": "A single file version and history shows a recent edit."
+  },
+  "prevent": [
+   {
+    "es": "Migrar a formatos modernos y editar desde el navegador cuando haya más de una persona.",
+    "en": "Move to modern formats and edit in the browser when more than one person is involved."
+   }
+  ],
+  "tags": [
+   "conflict copy",
+   "co-authoring",
+   "version history"
+  ]
+ },
+ {
+  "cat": "handoff",
+  "id": "handoff-escalado",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [],
+  "q": {
+   "es": "¿Cómo escalar sin que el ticket vuelva rebotado?",
+   "en": "How to escalate without the ticket bouncing back?"
+  },
+  "why": {
+   "es": "Una escalación se rechaza por falta de evidencia, no por falta de urgencia. Sin logs, hora y reproducción, el siguiente equipo empieza de cero.",
+   "en": "An escalation is rejected for lack of evidence, not lack of urgency. Without logs, time and reproduction, the next team starts from zero."
+  },
+  "triage": [
+   {
+    "es": "¿Ya está claro qué componente falla?",
+    "en": "Is it already clear which component is failing?"
+   },
+   {
+    "es": "¿El problema es reproducible o intermitente?",
+    "en": "Is the problem reproducible or intermittent?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Reunir: usuario, equipo/URL, hora exacta, mensaje literal",
+    "en": "Collect: user, host/URL, exact time, literal error message"
+   },
+   {
+    "es": "Adjuntar evidencia (captura, log, comando y salida)",
+    "en": "Attach evidence (screenshot, log, command and output)"
+   },
+   {
+    "es": "Indicar qué probaste y qué resultado dio cada prueba",
+    "en": "State what you tried and what each test returned"
+   }
+  ],
+  "cause": {
+   "es": "El ticket vuelve cuando el siguiente equipo no puede reproducir ni localizar el fallo con lo escrito.",
+   "en": "A ticket bounces when the next team cannot reproduce or locate the failure from what is written."
+  },
+  "fix": [
+   {
+    "es": "Usar plantilla: impacto, desde cuándo, alcance, evidencia, hipótesis, qué pedís",
+    "en": "Use a template: impact, since when, scope, evidence, hypothesis, what you need"
+   },
+   {
+    "es": "Escalar a la persona/cola correcta y avisar por el canal acordado",
+    "en": "Escalate to the right person/queue and notify on the agreed channel"
+   }
+  ],
+  "verify": {
+   "es": "El equipo destino confirma recepción y no pide datos que ya enviaste.",
+   "en": "The receiving team acknowledges and does not ask for data you already sent."
+  },
+  "escalate": {
+   "es": "Impacto en varios usuarios o servicio caído: escalar ahora y documentar después; no esperar la plantilla completa.",
+   "en": "Multi-user impact or service down: escalate now and document after; do not wait for the full template."
+  },
+  "tags": [
+   "escalation",
+   "handoff",
+   "ticket template",
+   "evidence"
+  ]
+ },
+ {
+  "cat": "handoff",
+  "id": "handoff-ticket",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [],
+  "q": {
+   "es": "¿Qué escribir en la nota de resolución del ticket?",
+   "en": "What belongs in the ticket's resolution note?"
+  },
+  "why": {
+   "es": "La nota la lee el usuario, el próximo técnico y el auditor. Sin causa y verificación, el mismo problema vuelve como ticket nuevo.",
+   "en": "The note is read by the user, the next tech and the auditor. Without cause and verification, the same problem returns as a new ticket."
+  },
+  "triage": [
+   {
+    "es": "¿El usuario confirmó que funciona?",
+    "en": "Did the user confirm it works?"
+   },
+   {
+    "es": "¿Hubo un cambio que pueda repetirse?",
+    "en": "Was there a change that could recur?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Registrar síntoma literal, causa y acción concreta",
+    "en": "Record the literal symptom, cause and the concrete action"
+   },
+   {
+    "es": "Anotar comandos o rutas exactas si se usaron",
+    "en": "Note the exact commands or paths used"
+   },
+   {
+    "es": "Indicar cómo se verificó y con quién",
+    "en": "State how it was verified and with whom"
+   }
+  ],
+  "cause": {
+   "es": "Una nota útil responde: qué pasó, por qué, qué hiciste y cómo se comprobó.",
+   "en": "A useful note answers: what happened, why, what you did, and how it was checked."
+  },
+  "fix": [
+   {
+    "es": "Escribir 3-4 líneas con esa estructura antes de cerrar",
+    "en": "Write 3-4 lines in that structure before closing"
+   },
+   {
+    "es": "Enlazar el artículo de KB o el ítem de la guía usado",
+    "en": "Link the KB article or guide item used"
+   }
+  ],
+  "verify": {
+   "es": "Otra persona puede repetir la solución con la nota, sin preguntarte.",
+   "en": "Someone else can repeat the fix from the note, without asking you."
+  },
+  "tags": [
+   "ticket note",
+   "resolution",
+   "kb"
+  ]
+ },
+ {
+  "cat": "dnsdhcp",
+  "id": "dhcp-scope-agotado",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": [
+   "windows",
+   "linux"
+  ],
+  "q": {
+   "es": "¿Clientes nuevos toman 169.254.x.x y no navegan?",
+   "en": "New clients get 169.254.x.x and cannot browse?"
+  },
+  "why": {
+   "es": "APIPA significa que no hubo respuesta DHCP: scope agotado, relay roto o VLAN sin helper.",
+   "en": "APIPA means no DHCP answer: exhausted scope, broken relay, or a VLAN without a helper."
+  },
+  "triage": [
+   {
+    "es": "¿Afecta a una VLAN/switch o a toda la red?",
+    "en": "Does it affect one VLAN/switch or the whole network?"
+   },
+   {
+    "es": "¿Empezó tras un cambio de switch, firewall o DHCP?",
+    "en": "Did it start after a switch, firewall or DHCP change?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Confirmar la IP y si es APIPA",
+    "en": "Confirm the IP and whether it is APIPA",
+    "cmd": "ipconfig /all"
+   },
+   {
+    "es": "Revisar ocupación y leases del scope",
+    "en": "Check scope utilisation and leases",
+    "cmd": "Get-DhcpServerv4ScopeStatistics -ScopeId 10.0.0.0"
+   },
+   {
+    "es": "Verificar que el helper-address apunta al DHCP correcto",
+    "en": "Verify the helper-address points to the right DHCP server"
+   }
+  ],
+  "cause": {
+   "es": "Scope al 100 %, conflicto de IP, relay/DHCP relay agent mal configurado o servidor DHCP detenido.",
+   "en": "Scope at 100 %, IP conflict, misconfigured relay agent, or stopped DHCP server."
+  },
+  "fix": [
+   {
+    "es": "Ampliar el rango o bajar el lease time temporalmente",
+    "en": "Extend the range or shorten the lease temporarily"
+   },
+   {
+    "es": "Liberar concesiones inválidas y arreglar el relay",
+    "en": "Release bad leases and fix the relay",
+    "cmd": "Get-DhcpServerv4Lease -ScopeId 10.0.0.0"
+   }
+  ],
+  "verify": {
+   "es": "Un cliente nuevo recibe IP del scope correcto y hace ping al gateway.",
+   "en": "A new client gets an IP from the right scope and pings the gateway."
+  },
+  "escalate": {
+   "es": "Si el scope tiene espacio y sigue sin responder, el problema es red (VLAN/relay), no el servicio DHCP.",
+   "en": "If the scope has room and still no answer, it is network (VLAN/relay), not the DHCP service."
+  },
+  "tags": [
+   "apipa",
+   "169.254",
+   "dhcp scope",
+   "helper-address"
+  ]
+ },
+ {
+  "cat": "dnsdhcp",
+  "id": "dns-zona-mala",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [
+   "windows",
+   "linux"
+  ],
+  "q": {
+   "es": "¿El nombre interno resuelve mal o solo en algunos equipos?",
+   "en": "Internal name resolves wrong, or only on some machines?"
+  },
+  "why": {
+   "es": "Cada cliente pregunta a su DNS preferido; dos zonas o un registro duplicado dan respuestas distintas según el servidor.",
+   "en": "Each client asks its preferred DNS; two zones or a duplicated record answer differently per server."
+  },
+  "triage": [
+   {
+    "es": "¿Falla desde todos los equipos o solo desde una subred?",
+    "en": "Does it fail from every machine or only one subnet?"
+   },
+   {
+    "es": "¿Hay un registro duplicado con IP vieja?",
+    "en": "Is there a duplicate record with an old IP?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Consultar el nombre contra cada servidor DNS",
+    "en": "Query the name against each DNS server",
+    "cmd": "nslookup host.corp.local 10.0.0.10"
+   },
+   {
+    "es": "Revisar el registro A y los duplicados en la zona",
+    "en": "Check the A record and duplicates in the zone"
+   },
+   {
+    "es": "Comprobar scavenging y TTL de los registros dinámicos",
+    "en": "Check scavenging and TTL on dynamic records"
+   }
+  ],
+  "cause": {
+   "es": "Registro A viejo, dos zonas para el mismo dominio o scavenging agresivo borrando registros válidos.",
+   "en": "Stale A record, two zones for the same domain, or aggressive scavenging deleting valid records."
+  },
+  "fix": [
+   {
+    "es": "Corregir/eliminar el duplicado y forzar replicación",
+    "en": "Fix or delete the duplicate and force replication"
+   },
+   {
+    "es": "Ajustar scavenging y verificadores de edad",
+    "en": "Adjust scavenging and no-refresh intervals"
+   }
+  ],
+  "verify": {
+   "es": "El mismo nombre responde la IP correcta desde todos los servidores y subredes.",
+   "en": "The same name returns the correct IP from every server and subnet."
+  },
+  "tags": [
+   "dns",
+   "a record",
+   "scavenging",
+   "nslookup",
+   "zone"
+  ]
+ },
+ {
+  "cat": "storage",
+  "id": "raid-degradado",
+  "level": "L3",
+  "risk": "high",
+  "platforms": [
+   "linux",
+   "windows"
+  ],
+  "q": {
+   "es": "¿El RAID está degradado o un disco falló en el servidor?",
+   "en": "RAID array degraded or a server disk failed?"
+  },
+  "why": {
+   "es": "Degradado significa que ya no hay tolerancia: el próximo fallo es pérdida de datos. Primero se respalda, después se reemplaza.",
+   "en": "Degraded means there is no tolerance left: the next failure is data loss. Back up first, replace second."
+  },
+  "triage": [
+   {
+    "es": "¿Hay backup verificado de las últimas 24 h?",
+    "en": "Is there a verified backup from the last 24 hours?"
+   },
+   {
+    "es": "¿El arreglo es hardware (RAID card) o software (mdadm/ZFS)?",
+    "en": "Is the array hardware (RAID card) or software (mdadm/ZFS)?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver estado del arreglo y del disco",
+    "en": "Check array and disk state",
+    "cmd": "cat /proc/mdstat"
+   },
+   {
+    "es": "Leer SMART del disco sospechoso",
+    "en": "Read SMART on the suspect disk",
+    "cmd": "smartctl -a /dev/sdb"
+   },
+   {
+    "es": "Confirmar que el backup terminó después del fallo",
+    "en": "Confirm the backup completed after the failure"
+   }
+  ],
+  "cause": {
+   "es": "Disco con sectores reasignados, cable/backplane o firmware de controladora; el arreglo queda sin redundancia.",
+   "en": "Disk with reallocated sectors, cable/backplane, or controller firmware; the array loses redundancy."
+  },
+  "fix": [
+   {
+    "es": "Respaldar antes de tocar el arreglo",
+    "en": "Back up before touching the array"
+   },
+   {
+    "es": "Reemplazar el disco y reconstruir (rebuild) en ventana de mantenimiento",
+    "en": "Replace the disk and rebuild in a maintenance window",
+    "cmd": "mdadm --manage /dev/md0 --add /dev/sdb1"
+   }
+  ],
+  "verify": {
+   "es": "El arreglo vuelve a `clean`/`active` con todos los discos y SMART sin crecimiento de reasignados.",
+   "en": "The array returns to `clean`/`active` with all disks and SMART reallocations stable."
+  },
+  "escalate": {
+   "es": "Sin backup verificado, no ejecutes rebuild ni `--force`: prioriza copiar datos.",
+   "en": "With no verified backup, do not rebuild or use `--force`: copy the data first."
+  },
+  "prevent": [
+   {
+    "es": "Monitoreo SMART y alerta de degradación; prueba de restauración trimestral.",
+    "en": "SMART monitoring and degradation alerts; quarterly restore test."
+   }
+  ],
+  "tags": [
+   "raid",
+   "degraded",
+   "smart",
+   "mdadm",
+   "rebuild"
+  ]
+ },
+ {
+  "cat": "storage",
+  "id": "servidor-disco-lleno",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": [
+   "linux"
+  ],
+  "q": {
+   "es": "¿El servidor se quedó sin espacio y los servicios fallan?",
+   "en": "Server ran out of disk space and services are failing?"
+  },
+  "why": {
+   "es": "Un disco al 100 % rompe bases de datos y logs antes de que el monitoreo avise. Hay que liberar sin borrar evidencia.",
+   "en": "A 100 % disk breaks databases and logging before monitoring alerts. Free space without deleting evidence."
+  },
+  "triage": [
+   {
+    "es": "¿Qué partición está llena (raíz, /var, /var/log)?",
+    "en": "Which partition is full (root, /var, /var/log)?"
+   },
+   {
+    "es": "¿Hay un archivo que crece más rápido de lo normal?",
+    "en": "Is one file growing faster than usual?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver uso por partición e inodos",
+    "en": "Check usage per partition and inodes",
+    "cmd": "df -h & df -i"
+   },
+   {
+    "es": "Encontrar los directorios más grandes",
+    "en": "Find the largest directories",
+    "cmd": "du -xh --max-depth=1 /var | sort -rh | head"
+   },
+   {
+    "es": "Ver archivos borrados aún abiertos por procesos",
+    "en": "List deleted files still held open",
+    "cmd": "lsof +L1"
+   }
+  ],
+  "cause": {
+   "es": "Logs sin rotación, backups locales acumulados, core dumps o un proceso escribiendo en bucle.",
+   "en": "Unrotated logs, accumulated local backups, core dumps, or a process writing in a loop."
+  },
+  "fix": [
+   {
+    "es": "Truncar logs activos en lugar de borrarlos",
+    "en": "Truncate active logs instead of deleting them",
+    "cmd": "truncate -s 0 /var/log/app/app.log"
+   },
+   {
+    "es": "Liberar espacio de archivos abiertos borrados reiniciando el servicio dueño",
+    "en": "Reclaim deleted-but-open files by restarting the owning service"
+   }
+  ],
+  "verify": {
+   "es": "Partición por debajo del 80 % y logs escribiendo normalmente.",
+   "en": "Partition below 80 % and logs writing normally."
+  },
+  "escalate": {
+   "es": "Si el crecimiento vuelve en horas, el problema es la causa (bucle/volumen), no el espacio.",
+   "en": "If it fills again within hours, the cause (loop/volume) is the problem, not the space."
+  },
+  "prevent": [
+   {
+    "es": "logrotate con retención y alerta al 80 %.",
+    "en": "logrotate with retention and an 80 % alert."
+   }
+  ],
+  "tags": [
+   "disk full",
+   "inode",
+   "logrotate",
+   "lsof",
+   "no space"
+  ]
+ },
+ {
+  "cat": "virt",
+  "id": "datastore-lleno",
+  "level": "L2",
+  "risk": "high",
+  "platforms": [
+   "linux"
+  ],
+  "q": {
+   "es": "¿El datastore se llenó y las VM se pausaron?",
+   "en": "Datastore filled up and VMs paused?"
+  },
+  "why": {
+   "es": "Sin espacio, el hipervisor pausa VM que escriben. Un snapshot viejo ocupa el delta y suele ser el culpable.",
+   "en": "Without space the hypervisor pauses writing VMs. A stale snapshot holds the delta and is usually the culprit."
+  },
+  "triage": [
+   {
+    "es": "¿Cuántas VM están pausadas y cuáles son críticas?",
+    "en": "How many VMs are paused and which are critical?"
+   },
+   {
+    "es": "¿Hay snapshots de más de 48 h?",
+    "en": "Are there snapshots older than 48 hours?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver espacio y uso real del datastore",
+    "en": "Check datastore capacity and real usage",
+    "cmd": "df -h /var/lib/vz"
+   },
+   {
+    "es": "Listar snapshots y su tamaño",
+    "en": "List snapshots and their size",
+    "cmd": "qm listsnapshot 100"
+   },
+   {
+    "es": "Buscar discos huérfanos o ISOs acumuladas",
+    "en": "Look for orphaned disks or accumulated ISOs"
+   }
+  ],
+  "cause": {
+   "es": "Snapshots sin consolidar, discos thin provisioned que crecieron o backups con destino local.",
+   "en": "Unconsolidated snapshots, thin-provisioned disks that grew, or backups targeting local storage."
+  },
+  "fix": [
+   {
+    "es": "Mover backups/ISOs a otro storage primero",
+    "en": "Move backups/ISOs to other storage first"
+   },
+   {
+    "es": "Consolidar o eliminar snapshots con backup previo",
+    "en": "Consolidate or delete snapshots after a backup",
+    "cmd": "qm delsnapshot 100 pre-update"
+   }
+  ],
+  "verify": {
+   "es": "Datastore por debajo del 85 % y VM pausadas reanudadas sin errores.",
+   "en": "Datastore under 85 % and paused VMs resumed without errors."
+  },
+  "escalate": {
+   "es": "Nunca elimines un snapshot sin backup de la VM: consolidar puede corromper el disco si el storage falla.",
+   "en": "Never delete a snapshot without a VM backup: consolidation can corrupt the disk if storage fails."
+  },
+  "prevent": [
+   {
+    "es": "Política de snapshots con expiración y alerta al 80 % del datastore.",
+    "en": "Snapshot policy with expiry and an 80 % datastore alert."
+   }
+  ],
+  "tags": [
+   "datastore",
+   "snapshot",
+   "paused vm",
+   "thin provisioning",
+   "proxmox"
+  ]
+ },
+ {
+  "cat": "cloud",
+  "id": "azure-403",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [],
+  "q": {
+   "es": "¿403 al llamar a la API de Azure aunque el usuario tiene acceso?",
+   "en": "403 calling the Azure API even though the user has access?"
+  },
+  "why": {
+   "es": "403 en Azure casi siempre es RBAC en el scope equivocado (suscripción vs recurso) o un token de otro tenant.",
+   "en": "403 in Azure is almost always RBAC at the wrong scope (subscription vs resource) or a token from another tenant."
+  },
+  "triage": [
+   {
+    "es": "¿Funciona desde el portal pero no desde el script?",
+    "en": "Does it work in the portal but not from the script?"
+   },
+   {
+    "es": "¿Qué identidad usa el script (usuario, managed identity, service principal)?",
+    "en": "Which identity does the script use (user, managed identity, service principal)?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Confirmar el contexto y el tenant activo",
+    "en": "Confirm the current context and tenant",
+    "cmd": "az account show"
+   },
+   {
+    "es": "Listar asignaciones en el scope del recurso",
+    "en": "List role assignments at the resource scope",
+    "cmd": "az role assignment list --scope /subscriptions/<id>/resourceGroups/rg1 --assignee <objectId>"
+   },
+   {
+    "es": "Leer el error completo: `AuthorizationFailed` vs `InvalidAuthenticationToken`",
+    "en": "Read the full error: `AuthorizationFailed` vs `InvalidAuthenticationToken`"
+   }
+  ],
+  "cause": {
+   "es": "Rol asignado en otra suscripción, managed identity sin permiso en el recurso o token cacheado de otro tenant.",
+   "en": "Role assigned in another subscription, managed identity without permission on the resource, or a cached token from another tenant."
+  },
+  "fix": [
+   {
+    "es": "Asignar el rol mínimo en el scope correcto",
+    "en": "Assign the least-privilege role at the correct scope",
+    "cmd": "az role assignment create --assignee <objectId> --role Reader --scope /subscriptions/<id>"
+   },
+   {
+    "es": "Limpiar el token y repetir el login",
+    "en": "Clear the token and sign in again",
+    "cmd": "az account clear"
+   }
+  ],
+  "verify": {
+   "es": "La misma llamada devuelve 200 y el registro de actividad muestra la identidad esperada.",
+   "en": "The same call returns 200 and the activity log shows the expected identity."
+  },
+  "tags": [
+   "403",
+   "rbac",
+   "authorizationfailed",
+   "managed identity",
+   "azure cli"
+  ]
+ },
+ {
+  "cat": "cloud",
+  "id": "aws-credencial-expirada",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [],
+  "q": {
+   "es": "¿AWS CLI falla con `ExpiredToken` o `AccessDenied`?",
+   "en": "AWS CLI fails with `ExpiredToken` or `AccessDenied`?"
+  },
+  "why": {
+   "es": "`ExpiredToken` es sesión vencida; `AccessDenied` es IAM. Se arreglan distinto y el mensaje ya lo dice.",
+   "en": "`ExpiredToken` is an expired session; `AccessDenied` is IAM. Different fixes, and the message already says which."
+  },
+  "triage": [
+   {
+    "es": "¿Usás SSO, perfil con keys o rol asumido?",
+    "en": "Are you on SSO, a key-based profile, or an assumed role?"
+   },
+   {
+    "es": "¿Funcionaba hace una hora?",
+    "en": "Did it work an hour ago?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver la identidad efectiva",
+    "en": "Check the effective identity",
+    "cmd": "aws sts get-caller-identity"
+   },
+   {
+    "es": "Revisar el perfil y la región configurados",
+    "en": "Check the configured profile and region",
+    "cmd": "aws configure list"
+   },
+   {
+    "es": "Leer el error completo: token, política o recurso inexistente",
+    "en": "Read the full error: token, policy, or missing resource"
+   }
+  ],
+  "cause": {
+   "es": "Sesión SSO vencida, credenciales temporales de rol caducadas o política sin la acción requerida.",
+   "en": "Expired SSO session, lapsed temporary role credentials, or a policy missing the required action."
+  },
+  "fix": [
+   {
+    "es": "Renovar la sesión SSO",
+    "en": "Refresh the SSO session",
+    "cmd": "aws sso login --profile corp"
+   },
+   {
+    "es": "Si es IAM, ajustar la política en el rol correcto y reintentar",
+    "en": "If IAM, fix the policy on the right role and retry"
+   }
+  ],
+  "verify": {
+   "es": "`get-caller-identity` devuelve el ARN esperado y la operación original funciona.",
+   "en": "`get-caller-identity` returns the expected ARN and the original operation works."
+  },
+  "tags": [
+   "expiredtoken",
+   "accessdenied",
+   "sso",
+   "sts",
+   "aws cli"
+  ]
+ }
+]

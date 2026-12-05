@@ -1,0 +1,13 @@
+{
+  "name": "ops-troubleshooting-guide",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline bilingual IT troubleshooting guide (single-file HTML)",
+  "scripts": {
+    "validate": "node validate.mjs",
+    "build": "node build.mjs",
+    "check": "node validate.mjs && node build.mjs",
+    "migrate": "node migrate.mjs"
+  }
+}

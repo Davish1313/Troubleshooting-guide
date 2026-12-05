@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cheatsheet DevOps L1 — Jair</title>
+<title>Cheatsheet DevOps L1 · Jair</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -24,8 +24,8 @@
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.55;
   }
   header {
     background: var(--surface);
@@ -39,7 +39,7 @@
     z-index: 100;
   }
   header h1 { font-size: 18px; font-weight: 600; color: var(--accent); }
-  header span { color: var(--text-muted); font-size: 12px; }
+  header span { color: var(--text-muted); font-size: 13px; }
   nav {
     display: flex;
     gap: 8px;
@@ -51,13 +51,13 @@
     text-decoration: none;
     padding: 4px 10px;
     border-radius: 6px;
-    font-size: 12px;
+    font-size: 13px;
     border: 1px solid var(--border);
     transition: all 0.15s;
   }
   nav a:hover { color: var(--accent); border-color: var(--accent); }
   .container { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 20px; }
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -71,9 +71,9 @@
     gap: 8px;
     border-bottom: 1px solid var(--border);
   }
-  .card-header h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .card-header h2 { font-size: 13.5px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
   .badge {
-    font-size: 10px;
+    font-size: 11.5px;
     padding: 2px 7px;
     border-radius: 10px;
     font-weight: 600;
@@ -93,18 +93,19 @@
   td:first-child { width: 45%; }
   code {
     font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-    font-size: 12px;
+    font-size: 13px;
     background: var(--code-bg);
     color: var(--accent2);
     padding: 2px 6px;
     border-radius: 4px;
     border: 1px solid var(--border);
     display: inline-block;
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
-  .desc { color: var(--text-muted); font-size: 12px; }
+  .desc { color: var(--text-muted); font-size: 13px; }
   .section-title {
-    font-size: 11px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 1px;
     color: var(--text-muted);
@@ -116,16 +117,25 @@
   .full-width { grid-column: 1 / -1; }
   .tip {
     background: #1a2a1a;
-    border-left: 3px solid var(--accent2);
+    border: 1px solid #2d4a2d;
     padding: 8px 12px;
     margin: 8px 16px;
-    border-radius: 0 4px 4px 0;
-    font-size: 12px;
+    border-radius: 6px;
+    font-size: 13px;
     color: var(--text-muted);
   }
   .tip strong { color: var(--accent2); }
+  @media (max-width: 720px) {
+    header { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
+    header span { width: 100%; }
+    nav { margin-left: 0; width: 100%; gap: 6px; }
+    nav a { padding: 3px 8px; }
+    .container { padding: 16px 14px; }
+    td { padding: 7px 10px; }
+    td:first-child { width: 50%; }
+  }
   @media print {
-    nav { display: none; }
+    header, nav { display: none; }
     .card { break-inside: avoid; }
   }
 </style>
@@ -155,7 +165,7 @@
 <div class="card" id="linux">
   <div class="card-header">
     <span class="icon">🐧</span>
-    <h2>Linux — Archivos & Navegación</h2>
+    <h2>Linux · Archivos & Navegación</h2>
     <span class="badge badge-blue">CORE</span>
   </div>
   <table>
@@ -177,7 +187,7 @@
 <div class="card">
   <div class="card-header">
     <span class="icon">⚙️</span>
-    <h2>Linux — Procesos & Recursos</h2>
+    <h2>Linux · Procesos & Recursos</h2>
     <span class="badge badge-blue">CORE</span>
   </div>
   <table>
@@ -199,7 +209,7 @@
 <div class="card">
   <div class="card-header">
     <span class="icon">📄</span>
-    <h2>Linux — Texto & Búsqueda</h2>
+    <h2>Linux · Texto & Búsqueda</h2>
     <span class="badge badge-blue">CORE</span>
   </div>
   <table>
@@ -223,7 +233,7 @@
 <div class="card">
   <div class="card-header">
     <span class="icon">👤</span>
-    <h2>Linux — Usuarios & Permisos</h2>
+    <h2>Linux · Usuarios & Permisos</h2>
     <span class="badge badge-blue">CORE</span>
   </div>
   <table>
@@ -245,7 +255,7 @@
 <div class="card" id="docker">
   <div class="card-header">
     <span class="icon">🐳</span>
-    <h2>Docker — Contenedores</h2>
+    <h2>Docker · Contenedores</h2>
     <span class="badge badge-blue">L1</span>
   </div>
   <div class="section-title">Diagnóstico (más usado en L1)</div>
@@ -295,17 +305,17 @@
     <tr><td><code>docker compose config</code></td><td class="desc">Validar/ver compose file resuelto</td></tr>
     <tr><td><code>docker compose exec web bash</code></td><td class="desc">Shell en servicio del stack</td></tr>
   </table>
-  <div class="tip"><strong>Tip:</strong> <code>docker compose config</code> muestra las variables de entorno resueltas — útil para debuggear configuración.</div>
+  <div class="tip"><strong>Tip:</strong> <code>docker compose config</code> muestra las variables de entorno resueltas · útil para debuggear configuración.</div>
 </div>
 
 <!-- ─── KUBERNETES DIAGNÓSTICO ─── -->
 <div class="card" id="k8s">
   <div class="card-header">
     <span class="icon">☸️</span>
-    <h2>Kubernetes — Diagnóstico L1</h2>
+    <h2>Kubernetes · Diagnóstico L1</h2>
     <span class="badge badge-green">CRÍTICO</span>
   </div>
-  <div class="section-title">GET — Ver recursos</div>
+  <div class="section-title">GET · Ver recursos</div>
   <table>
     <tr><td><code>kubectl get pods -n &lt;ns&gt;</code></td><td class="desc">Pods en namespace</td></tr>
     <tr><td><code>kubectl get pods -A</code></td><td class="desc">Pods en TODOS los namespaces</td></tr>
@@ -315,7 +325,7 @@
     <tr><td><code>kubectl get deployments -n &lt;ns&gt;</code></td><td class="desc">Deployments</td></tr>
     <tr><td><code>kubectl get all -n &lt;ns&gt;</code></td><td class="desc">Todo en el namespace</td></tr>
   </table>
-  <div class="section-title">DESCRIBE & LOGS — Diagnóstico profundo</div>
+  <div class="section-title">DESCRIBE & LOGS · Diagnóstico profundo</div>
   <table>
     <tr><td><code>kubectl describe pod &lt;pod&gt; -n &lt;ns&gt;</code></td><td class="desc">Info completa + Events (aquí están los errores)</td></tr>
     <tr><td><code>kubectl describe node &lt;node&gt;</code></td><td class="desc">Recursos del nodo, taints, condiciones</td></tr>
@@ -339,7 +349,7 @@
 <div class="card">
   <div class="card-header">
     <span class="icon">☸️</span>
-    <h2>Kubernetes — Estados & Causas</h2>
+    <h2>Kubernetes · Estados & Causas</h2>
     <span class="badge badge-green">CRÍTICO</span>
   </div>
   <table>
@@ -361,7 +371,7 @@
     </tr>
     <tr>
       <td><code style="color:#ffa657">ErrImagePull</code></td>
-      <td class="desc">Mismo que arriba — primer intento fallido antes de entrar en backoff.</td>
+      <td class="desc">Mismo que arriba · primer intento fallido antes de entrar en backoff.</td>
     </tr>
     <tr>
       <td><code style="color:#d2a8ff">Terminating</code></td>
@@ -389,7 +399,7 @@
 <div class="card" id="systemd">
   <div class="card-header">
     <span class="icon">⚙️</span>
-    <h2>systemd — Servicios</h2>
+    <h2>systemd · Servicios</h2>
     <span class="badge badge-orange">SYSADMIN</span>
   </div>
   <table>
@@ -404,7 +414,7 @@
     <tr><td><code>systemctl list-units --failed</code></td><td class="desc">Servicios fallidos</td></tr>
     <tr><td><code>systemctl daemon-reload</code></td><td class="desc">Recargar tras modificar unit files</td></tr>
   </table>
-  <div class="section-title">journald — Logs del sistema</div>
+  <div class="section-title">journald · Logs del sistema</div>
   <table>
     <tr><td><code>journalctl -u nginx -n 50</code></td><td class="desc">Últimas 50 líneas de un servicio</td></tr>
     <tr><td><code>journalctl -u nginx -f</code></td><td class="desc">Follow logs de servicio</td></tr>
@@ -444,7 +454,7 @@
 <div class="card" id="git">
   <div class="card-header">
     <span class="icon">🌿</span>
-    <h2>Git — Operaciones Comunes</h2>
+    <h2>Git · Operaciones Comunes</h2>
     <span class="badge badge-purple">DEV</span>
   </div>
   <table>
@@ -469,7 +479,7 @@
 <div class="card" id="vim">
   <div class="card-header">
     <span class="icon">📝</span>
-    <h2>Vim — Supervivencia</h2>
+    <h2>Vim · Supervivencia</h2>
     <span class="badge badge-red">MUST KNOW</span>
   </div>
   <div class="section-title">Modos</div>
@@ -505,7 +515,7 @@
 <div class="card" id="logs">
   <div class="card-header">
     <span class="icon">📋</span>
-    <h2>Logs — Rutas Comunes</h2>
+    <h2>Logs · Rutas Comunes</h2>
     <span class="badge badge-orange">SYSADMIN</span>
   </div>
   <table>
@@ -525,7 +535,7 @@
     <tr><td><code>ssh -i ~/.ssh/key user@host</code></td><td class="desc">Conectar con llave específica</td></tr>
     <tr><td><code>ssh -p 2222 user@host</code></td><td class="desc">Puerto personalizado</td></tr>
     <tr><td><code>ssh -L 8080:localhost:80 user@host</code></td><td class="desc">Tunnel local → remoto</td></tr>
-    <tr><td><code>ssh -v user@host</code></td><td class="desc">Verbose — debug de conexión</td></tr>
+    <tr><td><code>ssh -v user@host</code></td><td class="desc">Verbose · debug de conexión</td></tr>
     <tr><td><code>ssh-copy-id user@host</code></td><td class="desc">Copiar llave pública al servidor</td></tr>
   </table>
 </div>
@@ -534,7 +544,7 @@
 <div class="card full-width">
   <div class="card-header">
     <span class="icon">🔧</span>
-    <h2>Bash — Tips de Productividad</h2>
+    <h2>Bash · Tips de Productividad</h2>
     <span class="badge badge-purple">SHORTCUTS</span>
   </div>
   <table>
@@ -544,7 +554,7 @@
     </tr>
     <tr>
       <td><code>!!</code></td>
-      <td class="desc">Repetir último comando. <code>sudo !!</code> — repetir con sudo</td>
+      <td class="desc">Repetir último comando. <code>sudo !!</code> · repetir con sudo</td>
     </tr>
     <tr>
       <td><code>!$</code></td>
@@ -593,7 +603,7 @@
 <div class="card" id="ansible">
   <div class="card-header">
     <span class="icon">🤖</span>
-    <h2>Ansible — Comandos Clave</h2>
+    <h2>Ansible · Comandos Clave</h2>
     <span class="badge badge-orange">IaC</span>
   </div>
   <div class="section-title">Ejecución</div>
@@ -667,7 +677,7 @@
     <tr><td><code>terraform workspace select prod</code></td><td class="desc">Cambiar de workspace</td></tr>
     <tr><td><code>TF_LOG=DEBUG terraform apply</code></td><td class="desc">Máximo debug (logs muy verbosos)</td></tr>
   </table>
-  <div class="tip"><strong>Regla de oro:</strong> <code>plan</code> primero, siempre. Nunca <code>apply -auto-approve</code> en producción sin revisar el plan guardado. El state es la fuente de verdad — no lo edites a mano.</div>
+  <div class="tip"><strong>Regla de oro:</strong> <code>plan</code> primero, siempre. Nunca <code>apply -auto-approve</code> en producción sin revisar el plan guardado. El state es la fuente de verdad · no lo edites a mano.</div>
 </div>
 
 </div><!-- end grid -->

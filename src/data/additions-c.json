@@ -1,0 +1,342 @@
+[
+ {
+  "cat": "printers",
+  "id": "scan-to-email-fails",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [],
+  "q": { "es": "¿El escaneo a correo sale del panel pero nunca llega?", "en": "Scan-to-email leaves the panel but never arrives?" },
+  "why": { "es": "La impresora envía el correo por SMTP propio: si el tenant exige auth moderna o el servidor SMTP cambió, el escaneo se descarta sin avisar en el panel.", "en": "The printer sends mail over its own SMTP session: if the tenant requires modern auth or the SMTP host changed, the scan is dropped without a panel error." },
+  "triage": [
+   { "es": "¿Falla para un destinatario o para todos?", "en": "Does it fail for one recipient or all?" },
+   { "es": "¿Cambió la contraseña de la cuenta de envío o el servidor SMTP?", "en": "Did the sending account password or SMTP host change?" }
+  ],
+  "diag": [
+   { "es": "Revisar en el panel de la impresora servidor, puerto y cifrado SMTP", "en": "Check SMTP host, port and encryption in the printer panel" },
+   { "es": "Buscar el mensaje en el rastreo de correo del tenant", "en": "Look for the message in the tenant message trace" },
+   { "es": "Probar la sesión SMTP desde un equipo de la misma VLAN", "en": "Test the SMTP session from a host on the same VLAN", "cmd": "openssl s_client -connect smtp.office365.com:587 -starttls smtp" }
+  ],
+  "cause": { "es": "Cuenta de envío con auth básica deshabilitada, contraseña vencida, puerto 25 bloqueado por el firewall o relay SMTP que ya no existe.", "en": "Sending account with basic auth disabled, expired password, port 25 blocked by the firewall, or a decommissioned SMTP relay." },
+  "fix": [
+   { "es": "Usar el conector SMTP directo con la IP fija de la impresora y puerto 587/TLS", "en": "Use a direct SMTP connector with the printer's fixed IP and port 587/TLS" },
+   { "es": "Actualizar la credencial de envío y volver a probar desde el panel", "en": "Update the sending credential and test again from the panel" }
+  ],
+  "verify": { "es": "El escaneo aparece en el rastreo como entregado y llega a la bandeja del destinatario.", "en": "The scan shows as delivered in the trace and lands in the recipient's inbox." },
+  "escalate": { "es": "Si el tenant rechaza la IP por reputación o exige OAuth, es un cambio de plataforma de correo, no de la impresora.", "en": "If the tenant rejects the IP for reputation or requires OAuth, it is a mail-platform change, not a printer fault." },
+  "tags": ["scan to email", "smtp", "587", "message trace"]
+ },
+ {
+  "cat": "endpoint",
+  "id": "boot-slow",
+  "level": "L1",
+  "risk": "low",
+  "platforms": ["windows", "macos"],
+  "q": { "es": "¿El equipo tarda minutos en llegar al escritorio?", "en": "Does the machine take minutes to reach the desktop?" },
+  "why": { "es": "El tiempo de arranque lo dominan programas de inicio, servicios de terceros y el disco; no suele ser el hardware.", "en": "Boot time is dominated by startup programs, third-party services and the disk; it is rarely the hardware." },
+  "triage": [
+   { "es": "¿Empezó tras instalar una app o un update?", "en": "Did it start after installing an app or update?" },
+   { "es": "¿Pasa en todos los equipos del mismo modelo?", "en": "Does it happen on every machine of the same model?" }
+  ],
+  "diag": [
+   { "es": "Ver el impacto de los programas de inicio", "en": "Check startup impact", "cmd": "Get-CimInstance Win32_StartupCommand | Select-Object Name,Command" },
+   { "es": "En macOS, listar agentes de inicio de terceros", "en": "On macOS, list third-party startup agents", "cmd": "system_profiler SPStartupItemDataType" },
+   { "es": "Comprobar salud del disco y eventos de arranque lento", "en": "Check disk health and slow-boot events", "cmd": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=100} -MaxEvents 5" }
+  ],
+  "cause": { "es": "Demasiados programas de inicio, antivirus escaneando al arrancar, OneDrive indexando o disco mecánico degradado.", "en": "Too many startup programs, antivirus scanning at boot, OneDrive indexing, or a failing spinning disk." },
+  "fix": [
+   { "es": "Deshabilitar del inicio lo que no sea imprescindible (no desinstalar)", "en": "Disable non-essential startup items (do not uninstall)" },
+   { "es": "Actualizar antivirus y driver de disco; liberar espacio si está sobre 90 %", "en": "Update antivirus and storage driver; free space if above 90 %" }
+  ],
+  "verify": { "es": "Arranque por debajo de 60 s de forma repetible y sin eventos 100 nuevos.", "en": "Boot under 60 seconds reproducibly, with no new event 100." },
+  "escalate": { "es": "Si el tiempo no cambia con el disco ocioso y poca CPU, medir hardware antes de seguir tocando software.", "en": "If time does not improve with an idle disk and low CPU, measure hardware before changing more software." },
+  "prevent": [{ "es": "Imagen base con inicio mínimo y revisión trimestral de programas de arranque.", "en": "A base image with minimal startup and a quarterly startup review." }],
+  "tags": ["slow boot", "startup", "win32_startupcommand", "login"]
+ },
+ {
+  "cat": "winupdate",
+  "id": "driver-rollback",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": ["windows"],
+  "q": { "es": "¿Un update de driver dejó el equipo sin video, audio o red?", "en": "Did a driver update leave the machine without video, audio or network?" },
+  "why": { "es": "Windows Update puede reemplazar un driver del fabricante por uno genérico; el rollback revierte solo ese paquete.", "en": "Windows Update can replace a vendor driver with a generic one; rollback reverts only that package." },
+  "triage": [
+   { "es": "¿Funcionaba antes de un update concreto?", "en": "Did it work before a specific update?" },
+   { "es": "¿Hay red para descargar el driver del fabricante?", "en": "Is there network access to download the vendor driver?" }
+  ],
+  "diag": [
+   { "es": "Ver el driver instalado y su fecha", "en": "Check the installed driver and its date", "cmd": "pnputil /enum-drivers" },
+   { "es": "Revisar eventos de fallo del dispositivo", "en": "Review device failure events", "cmd": "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-PnP'} -MaxEvents 10" },
+   { "es": "Confirmar si el rollback está disponible en Administrador de dispositivos", "en": "Confirm whether rollback is available in Device Manager" }
+  ],
+  "cause": { "es": "Driver genérico de Windows Update incompatible, firmware del dock o instalación a medias sin reinicio.", "en": "Incompatible generic Windows Update driver, dock firmware, or a half-finished install without reboot." },
+  "fix": [
+   { "es": "Revertir el driver desde Administrador de dispositivos → Propiedades → Controlador", "en": "Roll back from Device Manager → Properties → Driver" },
+   { "es": "Instalar el driver del fabricante y bloquear la actualización automática de ese dispositivo", "en": "Install the vendor driver and block automatic updates for that device" }
+  ],
+  "verify": { "es": "El dispositivo funciona tras reiniciar y el Administrador muestra el driver del fabricante, no el genérico.", "en": "The device works after reboot and Device Manager shows the vendor driver, not the generic one." },
+  "escalate": { "es": "Sin video, usar modo seguro o WinRE para hacer el rollback; no reinstalar el equipo como primera opción.", "en": "With no display, use Safe Mode or WinRE to roll back; do not reimage as the first option." },
+  "tags": ["driver rollback", "pnputil", "windows update", "device manager"]
+ },
+ {
+  "cat": "ad",
+  "id": "kerberos-clock-skew",
+  "level": "L2",
+  "risk": "low",
+  "platforms": ["windows"],
+  "q": { "es": "¿Kerberos falla con \"clock skew too great\" o evento 4771?", "en": "Does Kerberos fail with \"clock skew too great\" or event 4771?" },
+  "why": { "es": "Kerberos tolera 5 minutos de desfase; un reloj mal sincronizado invalida tickets aunque la contraseña sea correcta.", "en": "Kerberos tolerates 5 minutes of skew; a mis-synced clock invalidates tickets even with the right password." },
+  "triage": [
+   { "es": "¿Afecta a un equipo o a todo el dominio?", "en": "Does it affect one machine or the whole domain?" },
+   { "es": "¿El equipo es físico, virtual o se acaba de restaurar?", "en": "Is the machine physical, virtual, or recently restored?" }
+  ],
+  "diag": [
+   { "es": "Ver el estado y origen de la hora", "en": "Check time status and source", "cmd": "w32tm /query /status" },
+   { "es": "Comparar la hora contra el DC", "en": "Compare time against the DC", "cmd": "w32tm /stripchart /computer:dc01 /samples:3" },
+   { "es": "Revisar 4771/4768 en el DC y la hora del host virtualizado", "en": "Check 4771/4768 on the DC and the hypervisor host time" }
+  ],
+  "cause": { "es": "Equipo sincronizando con una fuente externa bloqueada, VM restaurada con reloj viejo o PDC sin NTP.", "en": "Machine syncing to a blocked external source, restored VM with an old clock, or a PDC without NTP." },
+  "fix": [
+   { "es": "Resincronizar contra el dominio", "en": "Resync against the domain", "cmd": "w32tm /resync /force" },
+   { "es": "Corregir NTP en el PDC y reiniciar el servicio de hora", "en": "Fix NTP on the PDC and restart the time service", "cmd": "net stop w32time & net start w32time" }
+  ],
+  "verify": { "es": "Desfase menor a 5 s y login correcto sin nuevos 4771 durante 15 min.", "en": "Skew under 5 seconds and a successful login with no new 4771 for 15 minutes." },
+  "escalate": { "es": "Si la hora se vuelve a desviar en minutos, el problema es la fuente NTP o el host de virtualización.", "en": "If time drifts again within minutes, the problem is the NTP source or the virtualisation host." },
+  "tags": ["kerberos", "4771", "clock skew", "w32tm", "ntp"]
+ },
+ {
+  "cat": "security",
+  "id": "mfa-fatigue",
+  "level": "L1",
+  "risk": "high",
+  "platforms": [],
+  "q": { "es": "¿El usuario recibe avisos MFA que no pidió?", "en": "Is the user getting MFA prompts they did not initiate?" },
+  "why": { "es": "Los avisos significan que alguien ya tiene la contraseña; aprobar uno entrega la cuenta completa.", "en": "The prompts mean someone already has the password; approving one hands over the whole account." },
+  "triage": [
+   { "es": "¿Cuántos avisos y en qué franja horaria?", "en": "How many prompts and at what time?" },
+   { "es": "¿Hubo un cambio de contraseña o un correo raro antes?", "en": "Was there a password change or a suspicious email before?" }
+  ],
+  "diag": [
+   { "es": "Revisar inicios de sesión fallidos y su ubicación", "en": "Review failed sign-ins and their location" },
+   { "es": "Confirmar si el método es push simple o number matching", "en": "Confirm whether the method is simple push or number matching" },
+   { "es": "Buscar reglas de reenvío o sesiones activas nuevas", "en": "Look for new forwarding rules or active sessions" }
+  ],
+  "cause": { "es": "Contraseña comprometida usada para bombardear MFA hasta que el usuario apruebe por error.", "en": "Compromised password used to spam MFA until the user approves by mistake." },
+  "fix": [
+   { "es": "Revocar sesiones y restablecer la contraseña", "en": "Revoke sessions and reset the password" },
+   { "es": "Activar number matching y bloquear auth heredada para esa cuenta", "en": "Enable number matching and block legacy auth for that account" }
+  ],
+  "verify": { "es": "Sin avisos nuevos en 24 h, sin sesiones del atacante y MFA con number matching activo.", "en": "No new prompts for 24 hours, no attacker sessions, and number matching enabled." },
+  "escalate": { "es": "Cualquier aviso aprobado es incidente de seguridad: rotar credenciales y revisar correo y VPN en la misma hora.", "en": "Any approved prompt is a security incident: rotate credentials and review mail and VPN within the hour." },
+  "prevent": [{ "es": "Number matching y MFA resistente a phishing para cuentas privilegiadas.", "en": "Number matching and phishing-resistant MFA for privileged accounts." }],
+  "tags": ["mfa fatigue", "push bombing", "number matching", "compromised account"]
+ },
+ {
+  "cat": "tls",
+  "id": "ca-interna-no-confiable",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [],
+  "q": { "es": "¿El certificado interno no es confiable en los equipos de la empresa?", "en": "Is the internal certificate untrusted on company machines?" },
+  "why": { "es": "Una CA interna solo es válida si su raíz está en el almacén de confianza del equipo; los equipos nuevos no la traen.", "en": "An internal CA is only valid if its root is in the device trust store; new devices do not ship with it." },
+  "triage": [
+   { "es": "¿Falla en todos los equipos o solo en los recién instalados?", "en": "Does it fail on every machine or only newly imaged ones?" },
+   { "es": "¿El error es de cadena, de nombre o de fecha?", "en": "Is the error about chain, name, or date?" }
+  ],
+  "diag": [
+   { "es": "Verificar la cadena contra la raíz interna", "en": "Verify the chain against the internal root", "cmd": "openssl s_client -connect intranet.corp:443 -servername intranet.corp -showcerts" },
+   { "es": "Comprobar si la raíz está instalada", "en": "Check whether the root is installed", "cmd": "certutil -store Root" },
+   { "es": "En macOS, listar la confianza del certificado", "en": "On macOS, list the certificate trust", "cmd": "security find-certificate -a -c \"Corp Root CA\" -Z /Library/Keychains/System.keychain" }
+  ],
+  "cause": { "es": "Raíz interna no desplegada por GPO/Intune/JAMF, equipo fuera del dominio o CA intermedia faltante en el servidor.", "en": "Internal root not deployed by GPO/Intune/JAMF, a machine outside the domain, or a missing intermediate on the server." },
+  "fix": [
+   { "es": "Desplegar la raíz por la política de dispositivos y forzar la actualización", "en": "Deploy the root through device policy and force a refresh" },
+   { "es": "Instalar el intermedio que falta en el servidor", "en": "Install the missing intermediate on the server" }
+  ],
+  "verify": { "es": "Un equipo recién instalado abre el sitio interno sin advertencia.", "en": "A freshly imaged machine opens the internal site with no warning." },
+  "escalate": { "es": "Si la raíz está bien y sigue fallando, revisar revocación (CRL/OCSP) y reloj del cliente.", "en": "If the root is present and it still fails, check revocation (CRL/OCSP) and the client clock." },
+  "tags": ["internal ca", "root ca", "gpo", "intune", "jamf", "chain"]
+ },
+ {
+  "cat": "onedrive",
+  "id": "files-on-demand-disco",
+  "level": "L1",
+  "risk": "low",
+  "platforms": ["windows", "macos"],
+  "q": { "es": "¿OneDrive llena el disco o los archivos no se descargan al abrirlos?", "en": "Does OneDrive fill the disk or fail to download files on open?" },
+  "why": { "es": "Files On-Demand deja marcadores de posición; si se marca \"Mantener siempre en este dispositivo\", todo se descarga y llena el disco.", "en": "Files On-Demand keeps placeholders; if \"Always keep on this device\" is set, everything downloads and fills the disk." },
+  "triage": [
+   { "es": "¿Se llenó tras sincronizar una biblioteca grande?", "en": "Did it fill after syncing a large library?" },
+   { "es": "¿Los archivos muestran el ícono de nube o de descarga pendiente?", "en": "Do files show the cloud or pending-download icon?" }
+  ],
+  "diag": [
+   { "es": "Ver espacio libre y tamaño de la caché local", "en": "Check free space and local cache size", "cmd": "Get-ChildItem \"$env:LOCALAPPDATA\\Microsoft\\OneDrive\" -Recurse -Force | Measure-Object Length -Sum" },
+   { "es": "Revisar la configuración de Files On-Demand", "en": "Check the Files On-Demand setting" },
+   { "es": "Confirmar cuota y estado del cliente", "en": "Confirm quota and client status" }
+  ],
+  "cause": { "es": "Carpetas marcadas para descarga permanente, caché sin límite o cuota de OneDrive cerca del 100 %.", "en": "Folders pinned for permanent download, an unbounded cache, or OneDrive quota near 100 %." },
+  "fix": [
+   { "es": "Liberar espacio con \"Liberar espacio\" para volver a marcadores de posición", "en": "Free up space to return files to placeholders" },
+   { "es": "Desactivar la descarga permanente en las carpetas que no se usan a diario", "en": "Turn off permanent download on folders not used daily" }
+  ],
+  "verify": { "es": "Disco por debajo del 85 % y los archivos se abren descargando solo lo necesario.", "en": "Disk under 85 % and files open by downloading only what is needed." },
+  "escalate": { "es": "Si la caché no baja ni con Files On-Demand, revisar la versión del cliente antes de borrar la caché.", "en": "If the cache does not shrink with Files On-Demand, check the client version before clearing the cache." },
+  "tags": ["files on demand", "onedrive cache", "disk full", "placeholder"]
+ },
+ {
+  "cat": "handoff",
+  "id": "shift-handover",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [],
+  "q": { "es": "¿Qué debe quedar anotado al terminar el turno?", "en": "What must be written down at the end of a shift?" },
+  "why": { "es": "El turno siguiente hereda decisiones, no solo tickets: sin estado y próximo paso, repite el diagnóstico desde cero.", "en": "The next shift inherits decisions, not just tickets: without state and next step, it repeats the diagnosis from scratch." },
+  "triage": [
+   { "es": "¿Hay incidentes abiertos o cambios en curso?", "en": "Are there open incidents or changes in progress?" },
+   { "es": "¿Algo queda esperando a un tercero?", "en": "Is anything waiting on a third party?" }
+  ],
+  "diag": [
+   { "es": "Listar tickets abiertos con estado y dueño", "en": "List open tickets with state and owner" },
+   { "es": "Anotar mantenimientos y ventanas de cambio próximas", "en": "Note upcoming maintenance and change windows" },
+   { "es": "Registrar qué se probó y qué resultado dio", "en": "Record what was tested and what each test returned" }
+  ],
+  "cause": { "es": "Un handover útil responde: qué está abierto, qué se espera, qué riesgo hay y cuál es el próximo paso.", "en": "A useful handover answers: what is open, what is awaited, what risk exists, and what the next step is." },
+  "fix": [
+   { "es": "Usar cuatro bloques: abierto · esperando · riesgo · próximo paso", "en": "Use four blocks: open · waiting · risk · next step" },
+   { "es": "Enlazar ticket, equipo afectado y hora del último cambio", "en": "Link the ticket, affected host and time of the last change" }
+  ],
+  "verify": { "es": "El turno entrante confirma que puede continuar sin volver a preguntar el contexto.", "en": "The incoming shift confirms it can continue without re-asking for context." },
+  "tags": ["shift handover", "handoff", "open tickets", "change window"]
+ },
+ {
+  "cat": "dnsdhcp",
+  "id": "duplicate-ip",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": ["windows", "linux"],
+  "q": { "es": "¿Dos equipos tienen la misma IP y uno pierde la red?", "en": "Do two machines share an IP and one keeps losing the network?" },
+  "why": { "es": "Una IP fija dentro del rango dinámico choca con un lease DHCP; el síntoma aparece y desaparece según quién esté encendido.", "en": "A static IP inside the dynamic range collides with a DHCP lease; the symptom comes and goes depending on who is online." },
+  "triage": [
+   { "es": "¿Afecta a un equipo o a toda la subred?", "en": "Does it affect one machine or the whole subnet?" },
+   { "es": "¿Hay equipos con IP configurada a mano?", "en": "Are any machines manually configured with an IP?" }
+  ],
+  "diag": [
+   { "es": "Ver la MAC que responde a esa IP", "en": "See which MAC answers for that IP", "cmd": "arp -a 10.0.0.50" },
+   { "es": "Buscar el lease y su cliente", "en": "Find the lease and its client", "cmd": "Get-DhcpServerv4Lease -IPAddress 10.0.0.50" },
+   { "es": "Revisar si hay un segundo servidor DHCP o un router con DHCP activo", "en": "Check for a second DHCP server or a router with DHCP enabled" }
+  ],
+  "cause": { "es": "IP estática dentro del pool, reserva duplicada o servidor DHCP pirata en la VLAN.", "en": "Static IP inside the pool, duplicated reservation, or a rogue DHCP server on the VLAN." },
+  "fix": [
+   { "es": "Sacar la IP del pool o crear la reserva por MAC", "en": "Move the IP out of the pool or create a MAC reservation" },
+   { "es": "Renovar la concesión del cliente afectado", "en": "Renew the lease on the affected client", "cmd": "ipconfig /release & ipconfig /renew" }
+  ],
+  "verify": { "es": "Una sola MAC responde a la IP y ambos equipos navegan de forma estable.", "en": "Only one MAC answers for the IP and both machines browse reliably." },
+  "escalate": { "es": "Si aparece un DHCP no autorizado, aislar el puerto de switch antes de seguir investigando.", "en": "If an unauthorised DHCP server appears, isolate the switch port before investigating further." },
+  "tags": ["ip conflict", "duplicate ip", "arp", "dhcp lease", "rogue dhcp"]
+ },
+ {
+  "cat": "storage",
+  "id": "smart-predictivo",
+  "level": "L2",
+  "risk": "high",
+  "platforms": ["linux", "windows"],
+  "q": { "es": "¿SMART avisa de fallo inminente en un disco en producción?", "en": "Is SMART warning of imminent failure on a production disk?" },
+  "why": { "es": "Sectores reasignados o pendientes indican que el disco ya está fallando; el objetivo es copiar datos antes de que deje de responder.", "en": "Reallocated or pending sectors mean the disk is already failing; the goal is to copy data before it stops responding." },
+  "triage": [
+   { "es": "¿Hay backup verificado de las últimas 24 h?", "en": "Is there a verified backup from the last 24 hours?" },
+   { "es": "¿El disco es de datos, de sistema o parte de un RAID?", "en": "Is the disk for data, system, or part of a RAID?" }
+  ],
+  "diag": [
+   { "es": "Leer los atributos SMART relevantes", "en": "Read the relevant SMART attributes", "cmd": "smartctl -a /dev/sdb" },
+   { "es": "Ver contadores de fiabilidad en Windows", "en": "Check reliability counters on Windows", "cmd": "Get-PhysicalDisk | Get-StorageReliabilityCounter" },
+   { "es": "Confirmar si el arreglo sigue redundante", "en": "Confirm whether the array is still redundant", "cmd": "cat /proc/mdstat" }
+  ],
+  "cause": { "es": "Desgaste del disco, firmware con bug o cable/backplane que genera errores de escritura.", "en": "Disk wear, buggy firmware, or a cable/backplane producing write errors." },
+  "fix": [
+   { "es": "Respaldar y verificar la restauración antes de tocar el disco", "en": "Back up and verify restore before touching the disk" },
+   { "es": "Reemplazar el disco y reconstruir en ventana de mantenimiento", "en": "Replace the disk and rebuild in a maintenance window" }
+  ],
+  "verify": { "es": "El disco nuevo no muestra sectores pendientes y el arreglo vuelve a estado limpio.", "en": "The new disk shows no pending sectors and the array returns to a clean state." },
+  "escalate": { "es": "Sin backup, no ejecutes pruebas destructivas ni rebuild: primero copiar los datos.", "en": "Without a backup, do not run destructive tests or a rebuild: copy the data first." },
+  "prevent": [{ "es": "Monitoreo SMART con alerta por sectores reasignados y prueba de restauración.", "en": "SMART monitoring with reallocated-sector alerts and restore testing." }],
+  "tags": ["smart", "pending sectors", "reallocated", "predictive failure", "raid"]
+ },
+ {
+  "cat": "virt",
+  "id": "vm-lock-memoria",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": ["linux"],
+  "q": { "es": "¿La VM no arranca por lock o por falta de memoria en el host?", "en": "Does the VM fail to start because of a lock or host memory?" },
+  "why": { "es": "Un lock huérfano impide arrancar la VM; sin RAM disponible el hipervisor la rechaza aunque el disco esté bien.", "en": "A stale lock blocks startup; without free RAM the hypervisor refuses even if the disk is fine." },
+  "triage": [
+   { "es": "¿El error menciona lock o memoria insuficiente?", "en": "Does the error mention a lock or insufficient memory?" },
+   { "es": "¿Hubo un backup o snapshot interrumpido?", "en": "Was a backup or snapshot interrupted?" }
+  ],
+  "diag": [
+   { "es": "Ver estado de la VM y del lock", "en": "Check VM state and lock", "cmd": "qm status 100" },
+   { "es": "Comprobar memoria libre del host", "en": "Check host free memory", "cmd": "free -h" },
+   { "es": "Confirmar que no hay proceso usando el disco de la VM", "en": "Confirm no process is using the VM disk", "cmd": "lsof /var/lib/vz/images/100/*" }
+  ],
+  "cause": { "es": "Lock dejado por un backup cancelado, host sin memoria por overcommit o storage no montado.", "en": "Lock left by a cancelled backup, host out of memory from overcommit, or unmounted storage." },
+  "fix": [
+   { "es": "Liberar memoria o mover la VM a otro nodo", "en": "Free memory or move the VM to another node" },
+   { "es": "Quitar el lock solo tras confirmar que no hay proceso activo y arrancar", "en": "Remove the lock only after confirming no active process, then start", "cmd": "qm unlock 100 & qm start 100" }
+  ],
+  "verify": { "es": "La VM arranca, el servicio responde y no reaparece el lock.", "en": "The VM starts, the service responds, and the lock does not return." },
+  "escalate": { "es": "Si el storage tuvo errores, revisar integridad del disco virtual antes de arrancar en producción.", "en": "If storage reported errors, check virtual disk integrity before starting in production." },
+  "tags": ["vm lock", "qm unlock", "out of memory", "proxmox", "snapshot"]
+ },
+ {
+  "cat": "virt",
+  "id": "vm-sin-red-tras-clonar",
+  "level": "L2",
+  "risk": "low",
+  "platforms": ["linux"],
+  "q": { "es": "¿La VM clonada o migrada no tiene red?", "en": "Does the cloned or migrated VM have no network?" },
+  "why": { "es": "Un clon conserva la MAC si se copió la configuración; el switch ve dos puertos con la misma MAC y bloquea uno. También puede faltar el bridge o el driver virtio.", "en": "A clone keeps the MAC when the config was copied; the switch sees two ports with the same MAC and blocks one. The bridge or virtio driver may also be missing." },
+  "triage": [
+   { "es": "¿La VM es un clon o se movió de host?", "en": "Is the VM a clone or was it moved between hosts?" },
+   { "es": "¿La interfaz aparece dentro del sistema invitado?", "en": "Does the interface appear inside the guest?" }
+  ],
+  "diag": [
+   { "es": "Ver la configuración de red de la VM", "en": "Check the VM network configuration", "cmd": "qm config 101 | grep -E 'net|bridge'" },
+   { "es": "Comprobar el bridge del host y sus interfaces", "en": "Check the host bridge and its interfaces", "cmd": "ip -br link show type bridge" },
+   { "es": "Confirmar que la MAC no está duplicada en la VLAN", "en": "Confirm the MAC is not duplicated on the VLAN", "cmd": "arp -an | grep -i 'aa:bb:cc'" }
+  ],
+  "cause": { "es": "MAC duplicada tras el clon, bridge sin la interfaz física o driver virtio/e1000 no instalado en el invitado.", "en": "Duplicated MAC after cloning, bridge missing the physical interface, or virtio/e1000 driver not installed in the guest." },
+  "fix": [
+   { "es": "Regenerar la MAC del clon y reiniciar la interfaz", "en": "Regenerate the clone's MAC and restart the interface" },
+   { "es": "Conectar la VM al bridge correcto y verificar el driver dentro del invitado", "en": "Attach the VM to the right bridge and verify the driver inside the guest" }
+  ],
+  "verify": { "es": "La VM obtiene IP por DHCP o responde por su IP fija y hace ping al gateway.", "en": "The VM gets a DHCP address or answers on its static IP and pings the gateway." },
+  "escalate": { "es": "Si el bridge está bien y no hay link, revisar VLAN/switch: no es configuración del invitado.", "en": "If the bridge is correct and there is no link, check the VLAN/switch: it is not guest configuration." },
+  "tags": ["clone", "duplicate mac", "bridge", "virtio", "vm network"]
+ },
+ {
+  "cat": "cloud",
+  "id": "s3-access-denied",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [],
+  "q": { "es": "¿S3 devuelve AccessDenied aunque la política parece correcta?", "en": "Does S3 return AccessDenied even though the policy looks right?" },
+  "why": { "es": "En S3 hay cuatro capas: IAM, bucket policy, KMS y Block Public Access. Un deny explícito gana sobre cualquier allow.", "en": "S3 has four layers: IAM, bucket policy, KMS and Block Public Access. An explicit deny beats any allow." },
+  "triage": [
+   { "es": "¿Falla con la consola, con la CLI o con ambos?", "en": "Does it fail in the console, the CLI, or both?" },
+   { "es": "¿El objeto está cifrado con KMS?", "en": "Is the object encrypted with KMS?" }
+  ],
+  "diag": [
+   { "es": "Confirmar la identidad efectiva", "en": "Confirm the effective identity", "cmd": "aws sts get-caller-identity" },
+   { "es": "Leer la bucket policy y el bloqueo público", "en": "Read the bucket policy and public access block", "cmd": "aws s3api get-bucket-policy --bucket corp-data" },
+   { "es": "Simular la acción concreta", "en": "Simulate the specific action", "cmd": "aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::123:role/app --action-names s3:GetObject --resource-arns arn:aws:s3:::corp-data/key" }
+  ],
+  "cause": { "es": "Deny explícito en la bucket policy, KMS key policy sin el rol, o credenciales de otra cuenta/organización.", "en": "Explicit deny in the bucket policy, KMS key policy missing the role, or credentials from another account/organisation." },
+  "fix": [
+   { "es": "Corregir la capa que deniega y dar el permiso mínimo en el recurso", "en": "Fix the denying layer and grant least privilege on the resource" },
+   { "es": "Permitir el rol en la key policy de KMS si el objeto está cifrado", "en": "Allow the role in the KMS key policy if the object is encrypted" }
+  ],
+  "verify": { "es": "La operación original devuelve 200 y CloudTrail muestra la identidad esperada.", "en": "The original operation returns 200 and CloudTrail shows the expected identity." },
+  "escalate": { "es": "Si el deny viene de una SCP de la organización, no se arregla en la cuenta: escalar a la plataforma cloud.", "en": "If the deny comes from an organisation SCP, it cannot be fixed in the account: escalate to the cloud platform team." },
+  "tags": ["s3", "accessdenied", "bucket policy", "kms", "simulate-principal-policy"]
+ }
+]

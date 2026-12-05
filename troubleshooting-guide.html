@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva de Troubleshooting IT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        .search-box {
+            margin: 30px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #searchInput {
+            padding: 12px 20px;
+            border: 2px solid #00d4ff;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .platform-filter {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #444;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        .filter-btn.active {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+        }
+
+        .filter-btn:hover {
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .category {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .category:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.1);
+        }
+
+        .category-header {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 153, 255, 0.15));
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .category-header:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 153, 255, 0.25));
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s ease;
+            font-size: 1.2em;
+        }
+
+        .category.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .category.expanded .items {
+            max-height: 2000px;
+        }
+
+        .item {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #00d4ff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .item-question:hover {
+            color: #00e6ff;
+        }
+
+        .item-arrow {
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .item.active .item-arrow {
+            transform: rotate(90deg);
+        }
+
+        .item-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .item.active .item-answer {
+            max-height: 500px;
+        }
+
+        .answer-content {
+            padding: 12px 0 0 0;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .answer-content ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .answer-content li {
+            padding: 6px 0 6px 24px;
+            position: relative;
+        }
+
+        .answer-content li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .platform-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-right: 6px;
+            margin-bottom: 8px;
+        }
+
+        .platform-badge.windows { background: rgba(0, 120, 215, 0.3); color: #0078d7; }
+        .platform-badge.macos { background: rgba(160, 160, 160, 0.3); color: #a0a0a0; }
+        .platform-badge.ios { background: rgba(255, 159, 64, 0.3); color: #ff9f40; }
+        .platform-badge.jamf { background: rgba(255, 193, 7, 0.3); color: #ffc107; }
+
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats {
+            text-align: center;
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .categories {
+                grid-template-columns: 1fr;
+            }
+
+            .platform-filter {
+                flex-direction: column;
+            }
+
+            .filter-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔧 Guía de Troubleshooting IT</h1>
+            <p>Soluciones rápidas para problemas comunes</p>
+        </header>
+
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Buscar por palabra clave (ej: email, teams, azure)..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="platform-filter">
+            <button class="filter-btn active" data-platform="all">Todas</button>
+            <button class="filter-btn" data-platform="windows">Windows</button>
+            <button class="filter-btn" data-platform="macos">macOS</button>
+            <button class="filter-btn" data-platform="ios">iOS</button>
+            <button class="filter-btn" data-platform="jamf">JAMF</button>
+        </div>
+
+        <div class="stats">
+            <span id="resultStats">Mostrando todos los elementos</span>
+        </div>
+
+        <div class="categories" id="categoriesContainer"></div>
+        <div id="noResults" class="no-results" style="display: none;">
+            No se encontraron resultados. Intenta otra búsqueda.
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            'Email & Outlook': {
+                platform: 'windows',
+                color: '#00d4ff',
+                items: [
+                    {
+                        q: 'Q6. Usuario no recibe emails?',
+                        a: [
+                            'Verificar cuota de buzón y filtros de spam/junk',
+                            'Ejecutar Message Trace en M365 Admin Center',
+                            'Verificar registros MX si email externo afectado',
+                            'Revisar configuración del perfil Outlook'
+                        ]
+                    },
+                    {
+                        q: 'Q7. Buzón lleno, no puede enviar emails?',
+                        a: [
+                            'Guiar usuario a eliminar/archivar emails antiguos',
+                            'Aumentar cuota de buzón en M365 si política lo permite',
+                            'Habilitar Online Archive si disponible',
+                            'Vaciar Deleted Items y Recoverable Items'
+                        ]
+                    },
+                    {
+                        q: 'Q8. Usuario eliminó emails accidentalmente?',
+                        a: [
+                            'Verificar Deleted Items → Recoverable Items (Ctrl+Shift+V)',
+                            'Usar M365 Content Search/eDiscovery para recuperación',
+                            'En local: usar Restore-RecoverableItems PowerShell'
+                        ]
+                    },
+                    {
+                        q: 'Q9. Cómo crear un buzón compartido?',
+                        a: [
+                            'M365 Admin → Teams & Groups → Shared Mailboxes → Add',
+                            'Asignar Full Access o Send As permissions',
+                            'Los miembros pueden agregarlo directamente en Outlook'
+                        ]
+                    },
+                    {
+                        q: 'Q10. Outlook dañado pero OWA funciona?',
+                        a: [
+                            'Crear nuevo perfil Outlook',
+                            'Verificar registros Autodiscover DNS',
+                            'Revisar bloqueos de firewall/proxy para tráfico Outlook',
+                            'Ejecutar herramienta diagnóstica Microsoft SaRA'
+                        ]
+                    }
+                ]
+            },
+            'MFA & Azure AD': {
+                platform: 'windows',
+                color: '#ff6b6b',
+                items: [
+                    {
+                        q: 'Q11. Usuario perdió teléfono, no puede completar MFA?',
+                        a: [
+                            'Verificar identidad del usuario via manager/ID',
+                            'En Azure AD: remover métodos MFA actuales',
+                            'Ayudar usuario a registrarse en nuevo dispositivo',
+                            'Re-habilitar MFA inmediatamente después'
+                        ]
+                    },
+                    {
+                        q: 'Q12. Fallos de inicio de sesión en Azure AD?',
+                        a: [
+                            'Verificar Azure AD Sign-in Logs para códigos de error',
+                            'Causas: Conditional Access, MFA no completado, cuenta deshabilitada',
+                            'Verificar VPN es correcta',
+                            'Revisar configuración SSPR'
+                        ]
+                    },
+                    {
+                        q: 'Q13. Usuario no sincroniza con Azure AD?',
+                        a: [
+                            'Verificar estado de sincronización en Azure AD Connect',
+                            'Ejecutar: Start-ADSyncSyncCycle -PolicyType Delta',
+                            'Revisar errores en Azure AD Connect Health Portal',
+                            'Verificar sufijo UPN coincide con dominio verificado'
+                        ]
+                    },
+                    {
+                        q: 'Q14. Cómo resetear MFA para un usuario?',
+                        a: [
+                            'Azure AD → User → Authentication Methods',
+                            'Eliminar métodos MFA existentes',
+                            'Usuario será solicitado re-registrarse en próximo login',
+                            '¡Siempre verificar identidad del usuario primero!'
+                        ]
+                    },
+                    {
+                        q: 'Q15. "Access Denied" en apps Azure?',
+                        a: [
+                            'Verificar usuario está asignado a app en Enterprise Apps',
+                            'Revisar políticas de Conditional Access',
+                            'Verificar membresías de grupos y permisos de scope',
+                            'Revisar sign-in logs para error detallado'
+                        ]
+                    }
+                ]
+            },
+            'Network & Connectivity': {
+                platform: 'windows',
+                color: '#00d4ff',
+                items: [
+                    {
+                        q: 'Q31. Usuario no puede acceder a internet?',
+                        a: [
+                            'Ejecutar: ipconfig /all → confirmar dirección IP válida',
+                            'Hacer ping a gateway → 8.8.8.8 → google.com para aislar fallo',
+                            'Limpiar DNS: ipconfig /flushdns',
+                            'Resetear stack TCP/IP si es necesario'
+                        ]
+                    },
+                    {
+                        q: 'Q32. Problemas de resolución DNS?',
+                        a: [
+                            'Ejecutar: nslookup domain.com',
+                            'Verificar IP del servidor DNS en ipconfig',
+                            'Probar con DNS público: 8.8.8.8',
+                            'Verificar servidor DNS por zonas mal configuradas'
+                        ]
+                    },
+                    {
+                        q: 'Q33. Impresora no alcanzable en red?',
+                        a: [
+                            'Hacer ping a dirección IP de la impresora',
+                            'Confirmar DHCP no ha reasignado IP de impresora',
+                            'Verificar puertos 9100/631 abiertos (sin bloqueo firewall)',
+                            'Reiniciar print spooler; reinstalar driver si es necesario'
+                        ]
+                    },
+                    {
+                        q: 'Q34. Cómo identificar problema de conectividad?',
+                        a: [
+                            'Usar: ping, tracert, pathping para encontrar hop fallido',
+                            'Revisar logs del switch/router para errores/drops',
+                            'Probar con cable diferente o puerto diferente',
+                            'Usar Wireshark para análisis profundo de paquetes'
+                        ]
+                    },
+                    {
+                        q: 'Q35. Usuarios no pueden acceder a sitio web específico?',
+                        a: [
+                            'Verificar scope: ¿1 usuario o todos?',
+                            'Probar en modo incognito, limpiar DNS',
+                            'Intentar con IP del sitio directamente para bypass DNS',
+                            'Verificar configuración proxy/firewall/web filtering'
+                        ]
+                    }
+                ]
+            },
+            'Firewall & VPN': {
+                platform: 'windows',
+                color: '#ff69b4',
+                items: [
+                    {
+                        q: 'Q36. Usuario remoto no puede conectar a VPN?',
+                        a: [
+                            'Verificar credenciales y cuenta no bloqueada',
+                            'Confirmar versión de cliente VPN y gateway correcto',
+                            'Probar internet del usuario primero (acceder a sitio web)',
+                            'Revisar logs del gateway VPN para códigos de error'
+                        ]
+                    },
+                    {
+                        q: 'Q37. App necesita excepción firewall - info requerida?',
+                        a: [
+                            'Nombre de aplicación, IP/subnet origen, IP/subnet destino',
+                            'Protocolo (TCP/UDP) y números de puerto',
+                            'Justificación de negocio + aprobación manager',
+                            'Duración: permanente o temporal'
+                        ]
+                    },
+                    {
+                        q: 'Q39. Usuarios no acceden servidor después de cambio firewall?',
+                        a: [
+                            'Revisar cambio vs configuración previa',
+                            'Verificar orden de reglas - las reglas se procesan top-down',
+                            'Probar desde subnet afectada',
+                            'Deshacer si es necesario, luego reaplicar con cuidado'
+                        ]
+                    },
+                    {
+                        q: 'Q38. Cómo configurar port forwarding?',
+                        a: [
+                            'Acceder panel admin firewall/router',
+                            'Crear regla NAT: puerto externo → IP interna + puerto',
+                            'Seleccionar protocolo (TCP/UDP)',
+                            'Guardar y probar desde red externa'
+                        ]
+                    },
+                    {
+                        q: 'Q40. Cómo verificar que regla firewall funciona?',
+                        a: [
+                            'Usar packet capture (Wireshark/tcpdump)',
+                            'Probar puerto con: Test-NetConnection en PowerShell',
+                            'Verificar contadores de hits de regla firewall',
+                            'Revisar logs allow/deny del firewall'
+                        ]
+                    }
+                ]
+            },
+            'Servers & Infrastructure': {
+                platform: 'windows',
+                color: '#ffa500',
+                items: [
+                    {
+                        q: 'Q26. Servidor muy lento?',
+                        a: [
+                            'Task Manager/Resource Monitor: verificar CPU, RAM, disk I/O',
+                            'Revisar Event Logs por errores',
+                            'Revisar malware o procesos no autorizados',
+                            'Verificar asignación de recursos si es virtual'
+                        ]
+                    },
+                    {
+                        q: 'Q27. Usuarios no pueden acceder file server?',
+                        a: [
+                            'Hacer ping por IP luego por hostname',
+                            'Confirmar Server service y DNS están corriendo',
+                            'Verificar disponibilidad puerto SMB 445',
+                            'Revisar permisos share & NTFS'
+                        ]
+                    },
+                    {
+                        q: 'Q28. Servicio Windows detenido?',
+                        a: [
+                            'Abrir Services.msc → intentar iniciar servicio',
+                            'Revisar Event Logs por razón del fallo',
+                            'Verificar credenciales de la cuenta de servicio (no expiradas)',
+                            'Revisar dependencias de servicios (servicio padre puede haber fallado)'
+                        ]
+                    },
+                    {
+                        q: 'Q29. Servidor no alcanzable en red?',
+                        a: [
+                            'Verificar conexiones físicas y power',
+                            'Hacer ping por IP luego por hostname',
+                            'Verificar estado del puerto del switch',
+                            'Usar out-of-band access (iLO/iDRAC) si disponible'
+                        ]
+                    },
+                    {
+                        q: 'Q30. Disco del servidor lleno?',
+                        a: [
+                            'Usar WinDirStat/TreeSize para encontrar archivos grandes',
+                            'Limpiar temp files, logs, Windows Update cache',
+                            'Mover datos a otro volumen o agregar disco',
+                            'Configurar alertas de espacio disco para el futuro'
+                        ]
+                    }
+                ]
+            },
+            'Microsoft Teams': {
+                platform: 'windows',
+                color: '#ffc107',
+                items: [
+                    {
+                        q: 'Q16. Usuario no puede unirse a reuniones Teams?',
+                        a: [
+                            'Verificar Teams client actualizado y usuario licenciado',
+                            'Probar vía navegador para aislar problema del cliente',
+                            'Verificar firewall permite UDP 3478-3481',
+                            'Limpiar caché de Teams e intentar de nuevo'
+                        ]
+                    },
+                    {
+                        q: 'Q17. Teams corriendo muy lento?',
+                        a: [
+                            'Limpiar caché: %AppData%\\Microsoft\\Teams',
+                            'Verificar CPU/RAM y latencia de red',
+                            'Deshabilitar aceleración GPU (máquinas viejas)',
+                            'Actualizar Teams y Windows'
+                        ]
+                    },
+                    {
+                        q: 'Q18. Usuario no puede compartir pantalla?',
+                        a: [
+                            'Windows: Settings → Privacy → Screen Recording → allow Teams',
+                            'Mac: System Prefs → Security → Screen Recording',
+                            'Verificar política de reuniones en Teams Admin Center',
+                            'Asegurar Teams está actualizado'
+                        ]
+                    },
+                    {
+                        q: 'Q19. Problemas de login en Teams?',
+                        a: [
+                            'Limpiar credenciales: Windows Credential Manager',
+                            'Limpiar carpetas caché de Teams',
+                            'Verificar licencia en M365 Admin',
+                            'Revisar Azure AD Sign-in logs para bloqueos de CA'
+                        ]
+                    },
+                    {
+                        q: 'Q20. Usuario no puede acceder a canal Teams?',
+                        a: [
+                            'Verificar si canal es Private/Shared - usuario puede no ser miembro',
+                            'Revisar configuración de membresía en Teams Admin',
+                            'Re-agregar usuario si fue removido',
+                            'Verificar si canal está archived o eliminado'
+                        ]
+                    }
+                ]
+            },
+            'Backup & Recovery': {
+                platform: 'windows',
+                color: '#00ff88',
+                items: [
+                    {
+                        q: 'Q41. Backup job falló overnight?',
+                        a: [
+                            'Revisar logs del software de backup por código de error',
+                            'Verificar destino de storage es accesible y tiene espacio',
+                            'Confirmar agente/servicio de backup está corriendo',
+                            'Re-ejecutar job y monitorear; escalar si persiste'
+                        ]
+                    },
+                    {
+                        q: 'Q42. Usuario necesita archivo restaurado de backup?',
+                        a: [
+                            'Confirmar: ruta archivo, nombre, fecha/versión requerida',
+                            'Restaurar a ubicación staging primero - verificar integridad',
+                            'Copiar a target, confirmar con usuario',
+                            'Documentar request de restauración'
+                        ]
+                    },
+                    {
+                        q: 'Q43. Cómo verificar backups son exitosos?',
+                        a: [
+                            'Revisar backup logs/reports diariamente',
+                            'Realizar test restores periódicos',
+                            'Configurar alertas por email para jobs fallidos',
+                            'Verificar estado de copia offsite/cloud'
+                        ]
+                    },
+                    {
+                        q: 'Q44. Storage de backup lleno?',
+                        a: [
+                            'Identificar qué backup sets consumen más espacio',
+                            'Eliminar sets expirados según política de retención',
+                            'Agregar o expandir capacidad de storage',
+                            'Configurar alertas de capacidad para prevenir recurrencia'
+                        ]
+                    },
+                    {
+                        q: 'Q45. Cómo hacer test de restauración de backup?',
+                        a: [
+                            'Restaurar backup reciente a ambiente aislado de testing',
+                            'Verificar datos completos y accesibles',
+                            'Documentar tiempo tomado (valida RTO)',
+                            'Registrar resultados; repetir quarterly mínimo'
+                        ]
+                    }
+                ]
+            },
+            'SharePoint': {
+                platform: 'windows',
+                color: '#9c27b0',
+                items: [
+                    {
+                        q: 'Q21. Usuario no puede acceder sitio SharePoint?',
+                        a: [
+                            'Verificar usuario tiene SharePoint/M365 Group access',
+                            'Revisar permisos del sitio SharePoint',
+                            'Confirmar cuenta activa y licenciada',
+                            'Probar en navegador privado para descartar credenciales cacheadas'
+                        ]
+                    },
+                    {
+                        q: 'Q22. Cómo otorgar acceso a documento library?',
+                        a: [
+                            'Library → Settings → Permissions → Break inheritance',
+                            'Agregar usuario/grupo: Read, Contribute, o Full Control',
+                            'O agregar usuario a M365 Group para acceso más amplio'
+                        ]
+                    },
+                    {
+                        q: 'Q23. Archivo subido a SharePoint desapareció?',
+                        a: [
+                            'Verificar Recycle Bin (primera y segunda etapa)',
+                            'Revisar version history del documento',
+                            'Revisar audit logs en M365 Compliance Center',
+                            'Admins: usar SharePoint Admin Center para restauraciones del sitio'
+                        ]
+                    },
+                    {
+                        q: 'Q24. SharePoint rendimiento muy lento?',
+                        a: [
+                            'Verificar M365 Service Health dashboard primero',
+                            'Listas >5000 items sin columnas indexadas = lento',
+                            'Limpiar caché del navegador, probar en red diferente',
+                            'Revisar custom scripts/add-ons pesados'
+                        ]
+                    },
+                    {
+                        q: 'Q25. Cómo restaurar archivo borrado de SharePoint?',
+                        a: [
+                            'Dentro 93 días: restaurar desde SharePoint Recycle Bin',
+                            'Si vaciado: usar site collection recycle bin de segundo nivel',
+                            'Admins: usar SharePoint Admin Center para restauraciones del sitio'
+                        ]
+                    }
+                ]
+            },
+            'Communication & Customer Service': {
+                platform: 'windows',
+                color: '#4CAF50',
+                items: [
+                    {
+                        q: 'Q51. Explicar problema técnico a usuario no técnico?',
+                        a: [
+                            'Evitar jerga técnica - usar lenguaje plano y analogías',
+                            'Enfocarse en impacto y qué se va a hacer para arreglarlo',
+                            'Verificar comprensión haciendo preguntas',
+                            'Dar seguimiento por escrito con resumen breve'
+                        ]
+                    },
+                    {
+                        q: 'Q52. Cómo manejar cliente enojado?',
+                        a: [
+                            'Mantener calma, dejar que hable sin interrumpir',
+                            'Reconocer frustración: "Entiendo que esto es frustrante"',
+                            'Enfocarse en qué SÍ se puede hacer - no en limitaciones',
+                            'Dar plan claro y dar seguimiento después de resolución'
+                        ]
+                    },
+                    {
+                        q: 'Q53. Status updates durante incidente mayor?',
+                        a: [
+                            'Enviar updates cada 30 min via canal acordado',
+                            'Incluir: qué está impactado, qué se está haciendo, ETA, próximo update',
+                            'Usar lenguaje amigable para usuario - sin jerga técnica',
+                            'Publicar resumen de resolución cuando servicio se restaura'
+                        ]
+                    },
+                    {
+                        q: 'Q54. Cómo comunicar un mantenimiento planeado?',
+                        a: [
+                            'Notificar al menos 5 días hábiles antes',
+                            'Incluir: fecha, hora, duración, qué no estará disponible',
+                            'Enviar recordatorio el día anterior',
+                            'Enviar all-clear cuando servicios restaurados'
+                        ]
+                    },
+                    {
+                        q: 'Q55. Manejar expectativas cuando arreglo toma tiempo?',
+                        a: [
+                            'Ser transparente - nunca over-prometer',
+                            'Dar timeline realista y explicar por qué toma tiempo',
+                            'Ofrecer workaround si disponible',
+                            'Fijar tiempo específico de próximo update y cumplirlo'
+                        ]
+                    }
+                ]
+            },
+            'Prioritisation & Service Management': {
+                platform: 'windows',
+                color: '#ff6b6b',
+                items: [
+                    {
+                        q: 'Q46. Problema VIP durante reunión crítica?',
+                        a: [
+                            'Responder inmediatamente - reconocer dentro de minutos',
+                            'Escalar a P1/Critical priority',
+                            'Ofrecer workaround (cambiar dispositivo, usar teléfono)',
+                            'Actualizar VIP cada pocos minutos; RCA completo después'
+                        ]
+                    },
+                    {
+                        q: 'Q47. Múltiples tickets high-priority?',
+                        a: [
+                            'Evaluar: impacto, urgencia, usuarios afectados, deadline SLA',
+                            'Manejar quick wins primero para reducir cola',
+                            'Comunicar delays a stakeholders proactivamente',
+                            'Escalar tickets fuera de expertise'
+                        ]
+                    },
+                    {
+                        q: 'Q48. Usuario infeliz con soporte?',
+                        a: [
+                            'Reconocer frustración - no ser defensivo',
+                            'Disculparse y asumir responsabilidad',
+                            'Dar plan claro con timelines realistas',
+                            'Dar seguimiento después de resolución para asegurar satisfacción'
+                        ]
+                    },
+                    {
+                        q: 'Q49. Cómo documentar troubleshooting en ticket?',
+                        a: [
+                            'Escribir cronológicamente: problema→checked→encontrado→pasos→resultado',
+                            'Incluir mensajes de error, comandos, screenshots',
+                            'Anotar items pendientes/follow-ups',
+                            'Ser conciso pero completo para handover'
+                        ]
+                    },
+                    {
+                        q: 'Q50. Ticket asignado sin info suficiente?',
+                        a: [
+                            'Contactar solicitante rápido por info faltante',
+                            'Preguntar: device name, error message, cuándo empezó',
+                            'Actualizar ticket con info recolectada',
+                            'Fijar follow-up task si usuario no disponible inmediatamente'
+                        ]
+                    }
+                ]
+            },
+            'macOS': {
+                platform: 'macos',
+                color: '#888888',
+                items: [
+                    {
+                        q: 'macOS: Usuario no puede conectar a Wi-Fi corporativo?',
+                        a: [
+                            'Forget network → reconnect y re-enter credenciales',
+                            'Verificar certificado de red (Profile/MDM actualizado)',
+                            'Resetear TCP/IP: System Settings → Network → Reset',
+                            'Revisar logs: /var/log/wifi.log'
+                        ]
+                    },
+                    {
+                        q: 'macOS: Aplicación dice "no puede ser abierta porque desarrollador no verificado"?',
+                        a: [
+                            'Right-click app → Open → click Open en popup de seguridad',
+                            'O: System Settings → Security → Allow app abierta',
+                            'Si problema persiste, verificar firma digital de app',
+                            'Revisar si versión firmada correctamente (corp apps)'
+                        ]
+                    },
+                    {
+                        q: 'macOS: Computadora muy lenta?',
+                        a: [
+                            'Abrir Activity Monitor → ordenar por CPU/Memory',
+                            'Revisar procesos sospechosos (uso > 50%)',
+                            'Verificar espacio disco disponible (About This Mac)',
+                            'Actualizar macOS y aplicaciones'
+                        ]
+                    },
+                    {
+                        q: 'macOS: Contraseña expirada, no puede login?',
+                        a: [
+                            'Si enlazado a AD: resetear pwd via web portal',
+                            'Usar cuenta local temporalmente si disponible',
+                            'Ejecutar: dsconfigad -show | grep Admin para status AD',
+                            'Contactar admin para resincronización si es necesario'
+                        ]
+                    },
+                    {
+                        q: 'macOS: Cómo instalar certificado de red?',
+                        a: [
+                            'Descargar .cer o recibir via email',
+                            'Double-click → Keychain Access abre automáticamente',
+                            'Ingresar contraseña de admin si pide',
+                            'Usar Jamf o MDM para distribución a fleet'
+                        ]
+                    }
+                ]
+            },
+            'iOS': {
+                platform: 'ios',
+                color: '#ff9f40',
+                items: [
+                    {
+                        q: 'iOS: Email no sincroniza después de cambiar contraseña?',
+                        a: [
+                            'Ir a: Settings → Mail → Account → Delete',
+                            'Re-agregar account con nueva contraseña',
+                            'Si corporativo: usar MDM profile para auto-config',
+                            'Forzar resync: Settings → Mail → Fetch New Data → Manual o automático'
+                        ]
+                    },
+                    {
+                        q: 'iOS: No puede instalar app corporativa via MDM?',
+                        a: [
+                            'Verificar device está enrolled en MDM correctamente',
+                            'Revisar in Jamf/Intune: app está asignado a usuario/grupo',
+                            'Forzar sincronización MDM: Abrir Jamf/Company Portal app',
+                            'Reinstalar perfil MDM si es necesario'
+                        ]
+                    },
+                    {
+                        q: 'iOS: Certificado VPN expirado - no puede conectar?',
+                        a: [
+                            'Verificar en Settings → VPN → certificado actual',
+                            'Re-instalar perfil VPN si expirado',
+                            'Si corporativo: distribuir via MDM/Jamf',
+                            'Usuario manual: contactar admin por nuevo perfil .mobileconfig'
+                        ]
+                    },
+                    {
+                        q: 'iOS: Microsoft Teams/Outlook no recibe notificaciones?',
+                        a: [
+                            'Verificar: Settings → Notifications → permitir para app',
+                            'Revisar modo No Disturbir no está activado',
+                            'Forzar cierre de app y re-abrir',
+                            'Actualizar app desde App Store'
+                        ]
+                    },
+                    {
+                        q: 'iOS: Cómo remover profile/MDM enrollment?',
+                        a: [
+                            'Settings → General → VPN and Device Management',
+                            'Seleccionar profile/MDM enrollment → Remove',
+                            'Ingresar contraseña Apple ID si pide',
+                            'Nota: esto removería apps y configuraciones corporativas'
+                        ]
+                    }
+                ]
+            },
+            'JAMF': {
+                platform: 'jamf',
+                color: '#ffc107',
+                items: [
+                    {
+                        q: 'JAMF: Dispositivo no reporta a Jamf?',
+                        a: [
+                            'Verificar hostname/IP cambiaron (reimage, network change)',
+                            'Abrir Terminal → security framework status para enrollment',
+                            'Forzar checkin: sudo jamf recon',
+                            'Revisar logs: /var/log/jamf.log'
+                        ]
+                    },
+                    {
+                        q: 'JAMF: Policy no se ejecutó en dispositivo?',
+                        a: [
+                            'Verificar en Jamf: dispositivo está en scope del policy',
+                            'Revisar logs del device: /var/log/jamf.log',
+                            'Forzar ciclo de policy: sudo jamf recon && sudo jamf policy -randomDelay 0',
+                            'Verificar trigger (login, recurring, push) está correctamente configurado'
+                        ]
+                    },
+                    {
+                        q: 'JAMF: Cómo hacer push de contraseña de Wi-Fi a fleet?',
+                        a: [
+                            'Jamf Pro → Settings → Accounts → Wi-Fi',
+                            'Crear Configuration Profile con WPA2/WPA3 settings',
+                            'Distribuir via scope a grupos de dispositivos',
+                            'Testear en piloto group primero antes de full deployment'
+                        ]
+                    },
+                    {
+                        q: 'JAMF: Dispositivo reporta conflicto de certificado?',
+                        a: [
+                            'Revisar cuál certificado está en conflicto (Jamf, MDM, Red corporativa)',
+                            'Distribuir actualización de certificado via policy/profile',
+                            'Remover certificado viejo si es necesario',
+                            'Forzar re-enroll en Jamf si problema persiste'
+                        ]
+                    },
+                    {
+                        q: 'JAMF: Cómo ver logs de dispositivo desde Jamf Pro?',
+                        a: [
+                            'Jamf Pro → Devices → (seleccionar device) → History',
+                            'Revisar Management History para última comunicación',
+                            'Descargar logs completos: Management History → View details',
+                            'Buscar por timestamp de evento específico'
+                        ]
+                    }
+                ]
+            }
+        };
+
+        const app = {
+            allData: data,
+            currentFilter: 'all',
+            currentSearch: '',
+
+            init() {
+                this.setupEventListeners();
+                this.render();
+            },
+
+            setupEventListeners() {
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.currentSearch = e.target.value.toLowerCase();
+                    this.render();
+                });
+
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentFilter = e.target.dataset.platform;
+                        this.render();
+                    });
+                });
+            },
+
+            getFilteredData() {
+                let filtered = {};
+                
+                for (const [category, categoryData] of Object.entries(this.allData)) {
+                    // Filtrar por plataforma
+                    if (this.currentFilter !== 'all' && categoryData.platform !== this.currentFilter) {
+                        continue;
+                    }
+
+                    // Filtrar por búsqueda
+                    if (this.currentSearch) {
+                        const matchingItems = categoryData.items.filter(item => 
+                            item.q.toLowerCase().includes(this.currentSearch) ||
+                            item.a.some(a => a.toLowerCase().includes(this.currentSearch))
+                        );
+                        
+                        if (matchingItems.length > 0) {
+                            filtered[category] = {
+                                ...categoryData,
+                                items: matchingItems
+                            };
+                        }
+                    } else {
+                        filtered[category] = categoryData;
+                    }
+                }
+
+                return filtered;
+            },
+
+            render() {
+                const container = document.getElementById('categoriesContainer');
+                const noResults = document.getElementById('noResults');
+                const filtered = this.getFilteredData();
+
+                container.innerHTML = '';
+                const totalItems = Object.values(filtered).reduce((sum, cat) => sum + cat.items.length, 0);
+
+                if (Object.keys(filtered).length === 0) {
+                    noResults.style.display = 'block';
+                    document.getElementById('resultStats').textContent = 'Sin resultados';
+                    return;
+                }
+
+                noResults.style.display = 'none';
+                document.getElementById('resultStats').textContent = `Mostrando ${totalItems} elementos`;
+
+                let delayOffset = 0;
+                for (const [category, categoryData] of Object.entries(filtered)) {
+                    const categoryEl = this.createCategoryElement(category, categoryData, delayOffset);
+                    container.appendChild(categoryEl);
+                    delayOffset += 0.1;
+                }
+            },
+
+            createCategoryElement(categoryName, categoryData, delay) {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+                categoryDiv.style.animationDelay = `${delay}s`;
+
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                header.innerHTML = `
+                    <span>${categoryName}</span>
+                    <span class="toggle-icon">▼</span>
+                `;
+
+                header.addEventListener('click', () => {
+                    categoryDiv.classList.toggle('expanded');
+                });
+
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'items';
+
+                categoryData.items.forEach((item, idx) => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'item';
+
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'item-question';
+                    questionEl.innerHTML = `
+                        <span>${item.q}</span>
+                        <span class="item-arrow">→</span>
+                    `;
+
+                    const answerEl = document.createElement('div');
+                    answerEl.className = 'item-answer';
+                    const platformBadge = `<span class="platform-badge ${categoryData.platform}">${categoryData.platform.toUpperCase()}</span>`;
+                    answerEl.innerHTML = `
+                        <div class="answer-content">
+                            ${platformBadge}
+                            <ul>${item.a.map(a => `<li>${a}</li>`).join('')}</ul>
+                        </div>
+                    `;
+
+                    questionEl.addEventListener('click', () => {
+                        itemEl.classList.toggle('active');
+                    });
+
+                    itemEl.appendChild(questionEl);
+                    itemEl.appendChild(answerEl);
+                    itemsDiv.appendChild(itemEl);
+                });
+
+                categoryDiv.appendChild(header);
+                categoryDiv.appendChild(itemsDiv);
+                return categoryDiv;
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1117 @@
+[
+ {
+  "cat": "windows",
+  "id": "windows-no-arranca",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": [
+   "windows"
+  ],
+  "q": {
+   "es": "¿El equipo no arranca o se queda en el logo?",
+   "en": "Machine will not boot or hangs on the logo?"
+  },
+  "why": {
+   "es": "Antes del login, el fallo está en firmware, disco o arranque. Después del logo, en el perfil o un servicio.",
+   "en": "Before login the fault is firmware, disk or bootloader; after the logo it is the profile or a service."
+  },
+  "triage": [
+   {
+    "es": "¿Llega a la pantalla de login o ni siquiera?",
+    "en": "Does it reach the login screen at all?"
+   },
+   {
+    "es": "¿Hubo un cambio previo (update, driver, clonado, disco nuevo)?",
+    "en": "Was there a recent change (update, driver, clone, new disk)?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Probar modo seguro (F8 o WinRE) para separar software de hardware",
+    "en": "Boot safe mode (F8 or WinRE) to separate software from hardware"
+   },
+   {
+    "es": "Revisar orden de arranque y que el disco aparezca en la BIOS/UEFI",
+    "en": "Check boot order and that the disk is visible in BIOS/UEFI"
+   },
+   {
+    "es": "Reparar el arranque desde WinRE",
+    "en": "Repair the bootloader from WinRE",
+    "cmd": "bootrec /fixmbr & bootrec /fixboot & bootrec /rebuildbcd"
+   }
+  ],
+  "cause": {
+   "es": "Arranque corrupto tras update, disco degradado o controladora cambiada (AHCI/RAID).",
+   "en": "Corrupt bootloader after an update, failing disk, or changed storage controller (AHCI/RAID)."
+  },
+  "fix": [
+   {
+    "es": "WinRE → Reparar inicio; si falla, restaurar puntos de control de arranque",
+    "en": "WinRE → Startup Repair; if it fails, restore boot configuration",
+    "cmd": "bcdedit /enum"
+   },
+   {
+    "es": "Desconectar periféricos y discos secundarios antes de reintentar",
+    "en": "Disconnect peripherals and secondary disks before retrying"
+   }
+  ],
+  "verify": {
+   "es": "Arranca a escritorio y el visor de eventos no repite errores de disco (Event ID 7/51).",
+   "en": "Boots to desktop and Event Viewer shows no repeated disk errors (Event ID 7/51)."
+  },
+  "escalate": {
+   "es": "Si el disco no aparece en UEFI o hay SMART en riesgo: hardware, no software.",
+   "en": "If the disk is absent from UEFI or SMART reports failure, it is hardware, not software."
+  },
+  "prevent": [
+   {
+    "es": "Documentar el controlador de almacenamiento antes de cambiar modos y mantener imagen de recuperación.",
+    "en": "Record the storage controller before changing modes and keep a recovery image."
+   }
+  ],
+  "followup": {
+   "es": "¿En qué se diferencia WinRE de Safe Mode y cuándo usarías cada uno?",
+   "en": "How does WinRE differ from Safe Mode, and when would you use each?"
+  },
+  "tags": [
+   "bootrec",
+   "winre",
+   "no boot",
+   "bcd"
+  ]
+ },
+ {
+  "cat": "windows",
+  "id": "windows-bsod",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [
+   "windows"
+  ],
+  "q": {
+   "es": "¿Pantalla azul (BSOD) recurrente?",
+   "en": "Recurring blue screen (BSOD)?"
+  },
+  "why": {
+   "es": "El stop code nombra la causa; el volcado dice qué driver estaba en el stack.",
+   "en": "The stop code names the category; the dump shows which driver was on the stack."
+  },
+  "triage": [
+   {
+    "es": "¿Ocurre siempre con la misma acción o es aleatorio?",
+    "en": "Does it always happen with the same action, or randomly?"
+   },
+   {
+    "es": "¿Empezó tras un update o instalación?",
+    "en": "Did it start after an update or install?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Anotar el stop code completo (ej. 0x0000007E)",
+    "en": "Record the full stop code (e.g. 0x0000007E)"
+   },
+   {
+    "es": "Leer el último minidump",
+    "en": "Read the latest minidump",
+    "cmd": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001} -MaxEvents 5"
+   },
+   {
+    "es": "Revisar drivers firmados y actualizaciones recientes",
+    "en": "Check signed drivers and recent updates",
+    "cmd": "verifier /standard /all"
+   }
+  ],
+  "cause": {
+   "es": "Driver de terceros (antivirus, GPU, Wi-Fi), RAM defectuosa o disco con errores.",
+   "en": "Third-party driver (AV, GPU, Wi-Fi), faulty RAM, or disk errors."
+  },
+  "fix": [
+   {
+    "es": "Revertir el driver o update que coincide con la primera aparición",
+    "en": "Roll back the driver or update matching the first occurrence"
+   },
+   {
+    "es": "Comprobar salud del disco y memoria",
+    "en": "Check disk and memory health",
+    "cmd": "chkdsk C: /scan"
+   }
+  ],
+  "verify": {
+   "es": "72 h sin BSOD y sin nuevos eventos 1001.",
+   "en": "72 hours without a BSOD and no new event 1001."
+  },
+  "escalate": {
+   "es": "Si el dump apunta a `ntoskrnl` o `hardware` repetidamente: RAM/motherboard.",
+   "en": "If the dump repeatedly points at `ntoskrnl` or hardware, suspect RAM/mainboard."
+  },
+  "prevent": [
+   {
+    "es": "Habilitar Driver Verifier en un equipo de prueba, no en producción.",
+    "en": "Enable Driver Verifier on a test machine, never in production."
+   }
+  ],
+  "tags": [
+   "bsod",
+   "stop code",
+   "minidump",
+   "0x0000007e"
+  ]
+ },
+ {
+  "cat": "windows",
+  "id": "windows-perfil-corrupto",
+  "level": "L1",
+  "risk": "medium",
+  "platforms": [
+   "windows"
+  ],
+  "q": {
+   "es": "¿El usuario entra y aparece un perfil temporal?",
+   "en": "User logs in and gets a temporary profile?"
+  },
+  "why": {
+   "es": "Windows no pudo cargar el `NTUSER.DAT` o el registro del perfil está bloqueado: crea uno temporal y pierde ajustes.",
+   "en": "Windows could not load `NTUSER.DAT` or the profile registry entry is locked, so it creates a temporary one and loses settings."
+  },
+  "triage": [
+   {
+    "es": "¿Otro usuario en el mismo equipo entra bien?",
+    "en": "Does another user on the same machine log in fine?"
+   },
+   {
+    "es": "¿Hay un `.bak` del perfil en el registro?",
+    "en": "Is there a `.bak` profile entry in the registry?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Confirmar que el perfil es temporal (aviso en la bandeja)",
+    "en": "Confirm the profile is temporary (tray notification)"
+   },
+   {
+    "es": "Revisar entradas de perfil",
+    "en": "Inspect profile entries",
+    "cmd": "reg query \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList\" /s"
+   },
+   {
+    "es": "Ver si hay antivirus o GPO bloqueando la carga",
+    "en": "Check whether AV or GPO is blocking the load"
+   }
+  ],
+  "cause": {
+   "es": "`.bak` sin restaurar, permisos del perfil roto o disco con errores al escribir el registro.",
+   "en": "Unrestored `.bak` key, broken profile permissions, or disk errors while writing the registry."
+  },
+  "fix": [
+   {
+    "es": "Renombrar la clave del perfil y volver a entrar (crea perfil limpio)",
+    "en": "Rename the profile key and log in again (creates a clean profile)"
+   },
+   {
+    "es": "Copiar solo datos del perfil viejo (Desktop, Documents, Favorites)",
+    "en": "Copy only data from the old profile (Desktop, Documents, Favorites)"
+   }
+  ],
+  "verify": {
+   "es": "El login carga el perfil correcto y no reaparece el aviso temporal.",
+   "en": "Login loads the correct profile and the temporary-profile notice does not return."
+  },
+  "escalate": {
+   "es": "Si vuelve a pasar en el mismo equipo, revisar disco y GPO de perfil móvil.",
+   "en": "If it recurs on the same machine, check the disk and roaming-profile GPO."
+  },
+  "prevent": [
+   {
+    "es": "Redirigir carpetas a OneDrive para que un perfil corrupto no borre datos.",
+    "en": "Redirect folders to OneDrive so a corrupt profile does not lose data."
+   }
+  ],
+  "followup": {
+   "es": "¿Qué toca el registro al cargar un perfil y por qué un `.bak` lo impide?",
+   "en": "What does the registry do when loading a profile, and why does a `.bak` key block it?"
+  },
+  "tags": [
+   "temporary profile",
+   "ntuser.dat",
+   "profilelist"
+  ]
+ },
+ {
+  "cat": "printers",
+  "id": "print-queue-stuck",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [
+   "windows",
+   "macos"
+  ],
+  "q": {
+   "es": "¿Trabajo de impresión atascado en la cola?",
+   "en": "Print job stuck in the queue?"
+  },
+  "why": {
+   "es": "El spooler serializa los trabajos; un trabajo corrupto bloquea a todos los siguientes.",
+   "en": "The spooler serialises jobs; one corrupt job blocks every job behind it."
+  },
+  "triage": [
+   {
+    "es": "¿Afecta a un usuario o a todos los que usan esa impresora?",
+    "en": "Does it affect one user or everyone on that printer?"
+   },
+   {
+    "es": "¿La impresora responde en su panel web?",
+    "en": "Does the printer answer on its web panel?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Cancelar el trabajo y vaciar la cola del servidor de impresión",
+    "en": "Cancel the job and clear the print server queue"
+   },
+   {
+    "es": "Reiniciar el servicio spooler",
+    "en": "Restart the spooler service",
+    "cmd": "net stop spooler & net start spooler"
+   },
+   {
+    "es": "Borrar archivos `.shd`/`.spl` si el trabajo no se cancela",
+    "en": "Delete `.shd`/`.spl` files if the job will not cancel",
+    "cmd": "Remove-Item C:\\Windows\\System32\\spool\\PRINTERS\\* -Force"
+   }
+  ],
+  "cause": {
+   "es": "Trabajo con formato inválido, driver desactualizado o impresora sin papel/atasco reportado en panel.",
+   "en": "Malformed job, outdated driver, or a printer reporting paper out/jam on its panel."
+  },
+  "fix": [
+   {
+    "es": "Reinstalar el driver del fabricante (no el genérico) si se repite",
+    "en": "Reinstall the vendor driver (not generic) if it recurs"
+   },
+   {
+    "es": "Recrear la cola en el servidor y republicar",
+    "en": "Recreate the queue on the print server and republish"
+   }
+  ],
+  "verify": {
+   "es": "Imprime una página de prueba desde el equipo afectado y desde otro.",
+   "en": "Print a test page from the affected machine and from another one."
+  },
+  "escalate": {
+   "es": "Si la cola se atasca con cualquier documento, el problema es driver/servidor, no el archivo.",
+   "en": "If the queue jams with any document, the problem is driver/server, not the file."
+  },
+  "tags": [
+   "spooler",
+   "print queue",
+   "shd",
+   "spl"
+  ]
+ },
+ {
+  "cat": "printers",
+  "id": "print-network-unreachable",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [
+   "windows",
+   "macos"
+  ],
+  "q": {
+   "es": "¿La impresora de red no responde pero está encendida?",
+   "en": "Network printer is on but unreachable?"
+  },
+  "why": {
+   "es": "Casi siempre es IP cambiada por DHCP, VLAN distinta o puerto 9100/631 filtrado; no es la impresora.",
+   "en": "Usually an IP changed by DHCP, a different VLAN, or filtered port 9100/631, not the printer."
+  },
+  "triage": [
+   {
+    "es": "¿El equipo está en la misma VLAN que la impresora?",
+    "en": "Is the machine on the same VLAN as the printer?"
+   },
+   {
+    "es": "¿La IP impresa en la página de configuración coincide con la del puerto?",
+    "en": "Does the IP on the config page match the port IP?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ping a la IP configurada",
+    "en": "Ping the configured IP",
+    "cmd": "ping -c 4 192.168.1.50"
+   },
+   {
+    "es": "Comprobar el puerto de impresión TCP",
+    "en": "Check the print TCP port",
+    "cmd": "nc -vz 192.168.1.50 9100"
+   },
+   {
+    "es": "Ver la reserva DHCP y si la IP está fuera del rango dinámico",
+    "en": "Check the DHCP reservation and whether the IP sits outside the dynamic range"
+   }
+  ],
+  "cause": {
+   "es": "Reserva DHCP ausente, VLAN/ACL mal o Wi-Fi invitados aislados del cable.",
+   "en": "Missing DHCP reservation, wrong VLAN/ACL, or guest Wi-Fi isolated from the wired LAN."
+  },
+  "fix": [
+   {
+    "es": "Crear reserva DHCP por MAC y actualizar el puerto TCP",
+    "en": "Create a MAC-based DHCP reservation and update the TCP port"
+   },
+   {
+    "es": "Abrir 9100 (RAW) o 631 (IPP) según el driver usado",
+    "en": "Allow 9100 (RAW) or 631 (IPP) depending on the driver"
+   }
+  ],
+  "verify": {
+   "es": "Ping estable y página de prueba por el puerto corregido.",
+   "en": "Stable ping and a test page over the corrected port."
+  },
+  "escalate": {
+   "es": "Si el ping falla desde la misma VLAN, escalar a red: no es soporte de escritorio.",
+   "en": "If ping fails from the same VLAN, escalate to network: it is not desktop support."
+  },
+  "tags": [
+   "9100",
+   "631",
+   "ipp",
+   "dhcp reservation",
+   "printer offline"
+  ]
+ },
+ {
+  "cat": "endpoint",
+  "id": "endpoint-slow-pc",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [
+   "windows",
+   "macos"
+  ],
+  "q": {
+   "es": "¿\"Mi equipo va lento\" sin error visible?",
+   "en": "\"My machine is slow\" with no visible error?"
+  },
+  "why": {
+   "es": "Lentitud es contención de un recurso: CPU, RAM, disco o I/O. Hay que medir cuál antes de tocar nada.",
+   "en": "Slowness is contention on one resource: CPU, RAM, disk or I/O. Measure which before changing anything."
+  },
+  "triage": [
+   {
+    "es": "¿Empezó de golpe o fue degradando durante semanas?",
+    "en": "Did it start suddenly or degrade over weeks?"
+   },
+   {
+    "es": "¿Pasa con un usuario distinto en el mismo equipo?",
+    "en": "Does it happen with a different user on the same machine?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver CPU, RAM y disco por proceso",
+    "en": "Check CPU, RAM and disk per process",
+    "cmd": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WS"
+   },
+   {
+    "es": "Medir disco: latencia y espacio libre",
+    "en": "Measure disk: latency and free space",
+    "cmd": "Get-PSDrive C | Select-Object Used,Free"
+   },
+   {
+    "es": "Revisar arranque y tareas programadas que corren a esa hora",
+    "en": "Review startup items and scheduled tasks running at that hour"
+   }
+  ],
+  "cause": {
+   "es": "Disco al 95-100 %, RAM insuficiente con 40 pestañas, sincronización de OneDrive/AV escaneando o disco mecánico degradado.",
+   "en": "Disk at 95-100 %, insufficient RAM with 40 tabs, OneDrive/AV sync scanning, or a failing spinning disk."
+  },
+  "fix": [
+   {
+    "es": "Liberar espacio y mover datos a OneDrive/red",
+    "en": "Free space and move data to OneDrive/network"
+   },
+   {
+    "es": "Desactivar inicio automático innecesario y actualizar driver de disco/GPU",
+    "en": "Disable unnecessary startup apps and update disk/GPU drivers"
+   }
+  ],
+  "verify": {
+   "es": "Uso de disco <80 % y latencia media por debajo de 25 ms en uso normal.",
+   "en": "Disk usage below 80 % and average latency under 25 ms in normal use."
+  },
+  "escalate": {
+   "es": "Latencia alta con disco vacío y CPU baja: sospechar hardware o cifrado, no software.",
+   "en": "High latency with an empty disk and idle CPU: suspect hardware or encryption, not software."
+  },
+  "prevent": [
+   {
+    "es": "Alertar al 85 % de disco y revisar equipos con menos de 8 GB de RAM.",
+    "en": "Alert at 85 % disk and review machines with less than 8 GB RAM."
+   }
+  ],
+  "tags": [
+   "slow pc",
+   "disk full",
+   "high cpu",
+   "latency"
+  ]
+ },
+ {
+  "cat": "endpoint",
+  "id": "endpoint-dock-monitor",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [
+   "windows",
+   "macos"
+  ],
+  "q": {
+   "es": "¿El monitor externo no detecta o parpadea con el dock?",
+   "en": "External monitor not detected or flickering through the dock?"
+  },
+  "why": {
+   "es": "El dock negocia DisplayPort alterno por USB-C; un cable o firmware malo produce intermitencia y desconexiones.",
+   "en": "The dock negotiates DisplayPort alt-mode over USB-C; a bad cable or firmware causes dropouts."
+  },
+  "triage": [
+   {
+    "es": "¿Funciona conectado directo sin el dock?",
+    "en": "Does it work when connected directly, without the dock?"
+   },
+   {
+    "es": "¿Es el mismo monitor y cable que falla, o cualquiera?",
+    "en": "Is it the same monitor and cable failing, or any?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Probar otro cable USB-C/Thunderbolt certificado y otro puerto",
+    "en": "Try another certified USB-C/Thunderbolt cable and port"
+   },
+   {
+    "es": "Actualizar firmware del dock y driver de video",
+    "en": "Update dock firmware and video driver"
+   },
+   {
+    "es": "Forzar detección de pantalla y revisar resolución/Hz soportados",
+    "en": "Force display detection and check supported resolution/Hz"
+   }
+  ],
+  "cause": {
+   "es": "Cable USB-C sin video, dock sin alimentación suficiente o resolución por encima del ancho de banda del puerto.",
+   "en": "USB-C cable without video support, underpowered dock, or a resolution above the port's bandwidth."
+  },
+  "fix": [
+   {
+    "es": "Sustituir cable/adaptador y conectar el dock a su fuente",
+    "en": "Replace cable/adapter and connect the dock to its power supply"
+   },
+   {
+    "es": "Bajar a 60 Hz o resolución soportada por el dock",
+    "en": "Drop to 60 Hz or a resolution the dock supports"
+   }
+  ],
+  "verify": {
+   "es": "Imagen estable 30 min sin parpadeo y detección tras suspender.",
+   "en": "Stable image for 30 minutes and detection after sleep."
+  },
+  "tags": [
+   "dock",
+   "usb-c",
+   "displayport",
+   "external monitor"
+  ]
+ },
+ {
+  "cat": "winupdate",
+  "id": "winupdate-0x800f081f",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": [
+   "windows"
+  ],
+  "q": {
+   "es": "¿Windows Update falla con 0x800f081f o 0x80073712?",
+   "en": "Windows Update fails with 0x800f081f or 0x80073712?"
+  },
+  "why": {
+   "es": "0x800f081f suele ser una fuente de componentes (.NET/Feature) que falta; 0x80073712 es el store de componentes corrupto.",
+   "en": "0x800f081f usually means a missing component source (.NET/Feature); 0x80073712 is a corrupt component store."
+  },
+  "triage": [
+   {
+    "es": "¿Falla un update concreto o todos?",
+    "en": "Does one specific update fail, or all of them?"
+   },
+   {
+    "es": "¿Hay WSUS/Intune gestionando las actualizaciones?",
+    "en": "Are updates managed by WSUS/Intune?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Revisar el estado del componente store",
+    "en": "Check component store health",
+    "cmd": "DISM /Online /Cleanup-Image /ScanHealth"
+   },
+   {
+    "es": "Leer el error real en el log de Windows Update",
+    "en": "Read the real error in the Windows Update log",
+    "cmd": "Get-WindowsUpdateLog"
+   },
+   {
+    "es": "Confirmar que el cliente no está apuntando a un WSUS retirado",
+    "en": "Confirm the client is not pointing at a decommissioned WSUS"
+   }
+  ],
+  "cause": {
+   "es": "Store corrupto, fuente de Features on Demand ausente o GPO apuntando a un servidor WSUS que ya no existe.",
+   "en": "Corrupt store, missing Features on Demand source, or a GPO pointing at a WSUS server that no longer exists."
+  },
+  "fix": [
+   {
+    "es": "Reparar la imagen y luego reintentar",
+    "en": "Repair the image and retry",
+    "cmd": "DISM /Online /Cleanup-Image /RestoreHealth"
+   },
+   {
+    "es": "Reiniciar los servicios de update y limpiar la caché",
+    "en": "Restart update services and clear the cache",
+    "cmd": "net stop wuauserv & net stop bits & rd /s /q C:\\Windows\\SoftwareDistribution"
+   }
+  ],
+  "verify": {
+   "es": "El update instala y `Get-HotFix` lo muestra con fecha de hoy.",
+   "en": "The update installs and `Get-HotFix` lists it with today's date."
+  },
+  "escalate": {
+   "es": "Si tras reparar sigue fallando, revisar GPO/Intune antes de reinstalar el equipo.",
+   "en": "If it still fails after repair, check GPO/Intune before reimaging."
+  },
+  "tags": [
+   "0x800f081f",
+   "0x80073712",
+   "windows update",
+   "dism",
+   "wsus"
+  ]
+ },
+ {
+  "cat": "winupdate",
+  "id": "winupdate-atascado",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [
+   "windows"
+  ],
+  "q": {
+   "es": "¿Update al 0 % o \"descargando\" durante horas?",
+   "en": "Update stuck at 0 % or \"downloading\" for hours?"
+  },
+  "why": {
+   "es": "BITS descarga en segundo plano; un proxy, VPN o disco lleno lo deja colgado sin error.",
+   "en": "BITS downloads in the background; a proxy, VPN, or full disk leaves it hanging without an error."
+  },
+  "triage": [
+   {
+    "es": "¿Está conectado por VPN o proxy?",
+    "en": "Is the machine on VPN or behind a proxy?"
+   },
+   {
+    "es": "¿Cuánto espacio libre queda en C:?",
+    "en": "How much free space is left on C:?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver estado de BITS y de los servicios de update",
+    "en": "Check BITS and update service state",
+    "cmd": "Get-Service bits,wuauserv | Select-Object Name,Status"
+   },
+   {
+    "es": "Comprobar espacio libre y fecha/hora del sistema",
+    "en": "Check free space and system date/time"
+   },
+   {
+    "es": "Revisar si el proxy requiere autenticación",
+    "en": "Check whether the proxy requires authentication"
+   }
+  ],
+  "cause": {
+   "es": "Proxy/VPN bloqueando la CDN, reloj desfasado (falla TLS) o falta de espacio.",
+   "en": "Proxy/VPN blocking the CDN, clock skew (breaks TLS), or no free space."
+  },
+  "fix": [
+   {
+    "es": "Desconectar VPN, liberar espacio y reiniciar BITS/WU",
+    "en": "Disconnect VPN, free space, and restart BITS/WU",
+    "cmd": "net stop bits & net start bits"
+   },
+   {
+    "es": "Reintentar el update desde Configuración",
+    "en": "Retry the update from Settings"
+   }
+  ],
+  "verify": {
+   "es": "Progreso de descarga avanza y el update termina con reinicio programado.",
+   "en": "Download progress advances and the update completes with a scheduled restart."
+  },
+  "tags": [
+   "bits",
+   "stuck update",
+   "0%",
+   "proxy"
+  ]
+ },
+ {
+  "cat": "ad",
+  "id": "ad-cuenta-bloqueada",
+  "level": "L1",
+  "risk": "low",
+  "platforms": [
+   "windows"
+  ],
+  "q": {
+   "es": "¿Usuario bloqueado o contraseña rechazada en dominio?",
+   "en": "User locked out or password rejected on the domain?"
+  },
+  "why": {
+   "es": "El bloqueo se cuenta por controlador; un móvil o un servicio con la contraseña vieja lo vuelve a bloquear cada minuto.",
+   "en": "Lockout counts per domain controller; a phone or service with the old password re-locks the account every minute."
+  },
+  "triage": [
+   {
+    "es": "¿Falla solo en el dominio o también en el correo web?",
+    "en": "Does it fail only on the domain or also on webmail?"
+   },
+   {
+    "es": "¿Se desbloquea y vuelve a bloquearse?",
+    "en": "Does it unlock and lock again?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver el estado de la cuenta y el origen del bloqueo",
+    "en": "Check account state and lockout source",
+    "cmd": "Get-ADUser jdoe -Properties LockedOut,LastBadPasswordAttempt,BadLogonCount"
+   },
+   {
+    "es": "Buscar el evento 4740 en los DC para el equipo origen",
+    "en": "Find event 4740 on the DCs for the source workstation"
+   },
+   {
+    "es": "Revisar credenciales guardadas en el móvil, mapeos de red y tareas",
+    "en": "Check saved credentials on the phone, mapped drives and scheduled tasks"
+   }
+  ],
+  "cause": {
+   "es": "Contraseña vieja en un dispositivo (Outlook móvil, NAS, servicio) que reintenta sin parar.",
+   "en": "Stale password on a device (mobile Outlook, NAS, service) retrying endlessly."
+  },
+  "fix": [
+   {
+    "es": "Desbloquear y restablecer contraseña",
+    "en": "Unlock and reset the password",
+    "cmd": "Unlock-ADAccount jdoe"
+   },
+   {
+    "es": "Eliminar la credencial guardada en el origen del 4740",
+    "en": "Remove the saved credential at the 4740 source"
+   }
+  ],
+  "verify": {
+   "es": "Login correcto en dominio y sin nuevos 4740 durante 15 min.",
+   "en": "Successful domain login and no new 4740 for 15 minutes."
+  },
+  "escalate": {
+   "es": "Si el origen es un servidor o una cuenta de servicio, no reinicies: puede ser un servicio con contraseña vencida en producción.",
+   "en": "If the source is a server or service account, do not reboot: it may be a production service with an expired password."
+  },
+  "prevent": [
+   {
+    "es": "Alertar sobre 4740 repetidos por cuenta y auditar cuentas de servicio con contraseña que no expira.",
+    "en": "Alert on repeated 4740 per account and audit service accounts with non-expiring passwords."
+   }
+  ],
+  "tags": [
+   "4740",
+   "locked out",
+   "unlock-adaccount",
+   "bad password"
+  ]
+ },
+ {
+  "cat": "ad",
+  "id": "ad-gpo-no-aplica",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [
+   "windows"
+  ],
+  "q": {
+   "es": "¿Una GPO no se aplica al equipo o usuario?",
+   "en": "A GPO is not applying to a machine or user?"
+  },
+  "why": {
+   "es": "El orden es sitio → dominio → OU; el último gana salvo Enforced/Block Inheritance. Filtrado de seguridad y WMI rompen más GPO que el diseño.",
+   "en": "Order is site → domain → OU; last wins unless Enforced/Block Inheritance. Security and WMI filtering break more GPOs than design does."
+  },
+  "triage": [
+   {
+    "es": "¿Afecta a un equipo o a toda la OU?",
+    "en": "Does it affect one machine or the whole OU?"
+   },
+   {
+    "es": "¿La GPO se aplicaba antes y dejó de hacerlo?",
+    "en": "Did the GPO work before and stop?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver qué GPO ganan y desde qué DC",
+    "en": "See which GPOs win and from which DC",
+    "cmd": "gpresult /h C:\\Temp\\gp.html"
+   },
+   {
+    "es": "Confirmar pertenencia a grupo y filtrado WMI",
+    "en": "Confirm group membership and WMI filtering"
+   },
+   {
+    "es": "Forzar actualización y revisar el log",
+    "en": "Force refresh and check the log",
+    "cmd": "gpupdate /force"
+   }
+  ],
+  "cause": {
+   "es": "Equipo en OU equivocada, filtro de seguridad sin el grupo, WMI que ya no matchea o SYSVOL sin replicar.",
+   "en": "Machine in the wrong OU, security filter missing the group, stale WMI filter, or unreplicated SYSVOL."
+  },
+  "fix": [
+   {
+    "es": "Mover el objeto a la OU correcta y corregir filtros",
+    "en": "Move the object to the right OU and fix filters"
+   },
+   {
+    "es": "Verificar replicación de SYSVOL/DFSR antes de tocar la GPO",
+    "en": "Verify SYSVOL/DFSR replication before editing the GPO",
+    "cmd": "dfsrmig /getmigrationstate"
+   }
+  ],
+  "verify": {
+   "es": "`gpresult /r` lista la GPO como aplicada tras un refresh y reinicio.",
+   "en": "`gpresult /r` lists the GPO as applied after refresh and reboot."
+  },
+  "escalate": {
+   "es": "Si la GPO aplica en un DC y no en otro, el problema es replicación: no es la GPO.",
+   "en": "If it applies on one DC and not another, the problem is replication, not the GPO."
+  },
+  "tags": [
+   "gpo",
+   "gpresult",
+   "sysvol",
+   "wmi filter"
+  ]
+ },
+ {
+  "cat": "security",
+  "id": "phishing-report",
+  "level": "L1",
+  "risk": "medium",
+  "platforms": [],
+  "q": {
+   "es": "¿El usuario reporta un correo de phishing o ya hizo clic?",
+   "en": "User reports a phishing email, or already clicked?"
+  },
+  "why": {
+   "es": "La ventana entre clic y uso de credenciales es de minutos. Contener (sesiones, contraseña) va antes que investigar el correo.",
+   "en": "The window between click and credential use is minutes. Contain (sessions, password) before investigating the email."
+  },
+  "triage": [
+   {
+    "es": "¿Solo recibió el correo, hizo clic o introdujo credenciales?",
+    "en": "Did they only receive it, click, or enter credentials?"
+   },
+   {
+    "es": "¿Hay reglas de reenvío nuevas o inicios de sesión raros?",
+    "en": "Are there new forwarding rules or unusual sign-ins?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Revisar inicios de sesión y MFA del usuario",
+    "en": "Review the user's sign-ins and MFA"
+   },
+   {
+    "es": "Buscar reglas de bandeja creadas recientemente",
+    "en": "Look for recently created inbox rules",
+    "cmd": "Get-InboxRule -Mailbox user@corp.com | Where-Object {$_.Description -match 'forward'}"
+   },
+   {
+    "es": "Pedir el correo original (cabeceras) sin reenviarlo",
+    "en": "Get the original message with headers, do not forward it"
+   }
+  ],
+  "cause": {
+   "es": "Credenciales capturadas por página clonada, token de sesión robado o regla de reenvío para ocultar respuestas.",
+   "en": "Credentials captured by a cloned page, stolen session token, or a forwarding rule hiding replies."
+  },
+  "fix": [
+   {
+    "es": "Revocar sesiones y resetear contraseña",
+    "en": "Revoke sessions and reset the password"
+   },
+   {
+    "es": "Bloquear remitente/dominio y purgar el mensaje de los buzones",
+    "en": "Block sender/domain and purge the message from mailboxes"
+   }
+  ],
+  "verify": {
+   "es": "Sin sesiones activas del atacante, sin reglas nuevas y el remitente bloqueado.",
+   "en": "No attacker sessions, no new rules, sender blocked."
+  },
+  "escalate": {
+   "es": "Clic con credenciales introducidas o reglas creadas = incidente de seguridad, no ticket de helpdesk.",
+   "en": "Click plus credentials entered or rules created is a security incident, not a helpdesk ticket."
+  },
+  "prevent": [
+   {
+    "es": "MFA resistente a phishing (FIDO2) para cuentas con acceso a correo y finanzas.",
+    "en": "Phishing-resistant MFA (FIDO2) for accounts with mail and finance access."
+   }
+  ],
+  "tags": [
+   "phishing",
+   "compromised account",
+   "inbox rule",
+   "session revoke"
+  ]
+ },
+ {
+  "cat": "security",
+  "id": "dispositivo-perdido",
+  "level": "L2",
+  "risk": "high",
+  "platforms": [
+   "windows",
+   "macos",
+   "ios"
+  ],
+  "q": {
+   "es": "¿Equipo o móvil perdido o robado con datos corporativos?",
+   "en": "Laptop or phone lost or stolen with company data?"
+  },
+  "why": {
+   "es": "El cifrado decide si hay brecha. Sin BitLocker/FileVault activo, la prioridad es rotar credenciales, no buscar el equipo.",
+   "en": "Encryption decides whether it is a breach. Without active BitLocker/FileVault, rotate credentials first, do not hunt the device."
+  },
+  "triage": [
+   {
+    "es": "¿El disco estaba cifrado y con clave en escrow?",
+    "en": "Was the disk encrypted with an escrowed key?"
+   },
+   {
+    "es": "¿Tenía sesión abierta en correo, VPN o ERP?",
+    "en": "Was it signed in to mail, VPN or ERP?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Consultar el estado de cifrado y la última conexión del dispositivo",
+    "en": "Check encryption state and last device check-in"
+   },
+   {
+    "es": "Listar sesiones y tokens activos del usuario",
+    "en": "List the user's active sessions and tokens"
+   },
+   {
+    "es": "Confirmar si hay datos locales fuera de OneDrive/SharePoint",
+    "en": "Confirm local data outside OneDrive/SharePoint"
+   }
+  ],
+  "cause": {
+   "es": "Robo o extravío; el riesgo real es el disco sin cifrar o la sesión aún válida.",
+   "en": "Theft or loss; the real risk is an unencrypted disk or a still-valid session."
+  },
+  "fix": [
+   {
+    "es": "Emitir bloqueo/borrado remoto desde MDM",
+    "en": "Issue a remote lock/wipe from MDM"
+   },
+   {
+    "es": "Revocar sesiones, resetear contraseña y rotar tokens de VPN",
+    "en": "Revoke sessions, reset password and rotate VPN tokens"
+   }
+  ],
+  "verify": {
+   "es": "El dispositivo reporta bloqueado y ya no aparece con sesión activa.",
+   "en": "Device reports locked and no longer shows an active session."
+  },
+  "escalate": {
+   "es": "Disco sin cifrar con datos sensibles: notificar seguridad/legal en la misma hora.",
+   "en": "Unencrypted disk with sensitive data: notify security/legal within the hour."
+  },
+  "prevent": [
+   {
+    "es": "BitLocker/FileVault obligatorio por política, con clave en escrow y validación mensual de cumplimiento.",
+    "en": "Mandatory BitLocker/FileVault with escrowed keys and monthly compliance checks."
+   }
+  ],
+  "tags": [
+   "lost device",
+   "remote wipe",
+   "bitlocker",
+   "filevault",
+   "mdm"
+  ]
+ },
+ {
+  "cat": "tls",
+  "id": "cert-expirado",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": [],
+  "q": {
+   "es": "¿El navegador rechaza el sitio por certificado?",
+   "en": "Browser rejects the site because of its certificate?"
+  },
+  "why": {
+   "es": "El error dice la causa: nombre distinto (SAN), cadena incompleta (intermedio) o fecha. Cada uno tiene arreglo distinto.",
+   "en": "The error names the cause: name mismatch (SAN), incomplete chain (intermediate), or date. Each has a different fix."
+  },
+  "triage": [
+   {
+    "es": "¿El error aparece en todos los clientes o solo en algunos?",
+    "en": "Does the error show for every client or only some?"
+   },
+   {
+    "es": "¿Funcionaba hasta una fecha concreta?",
+    "en": "Did it work until a specific date?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Ver fechas, SAN y cadena que presenta el servidor",
+    "en": "Inspect the dates, SAN and chain the server presents",
+    "cmd": "openssl s_client -connect example.com:443 -servername example.com -showcerts"
+   },
+   {
+    "es": "Comparar la cadena instalada con la esperada",
+    "en": "Compare the installed chain with the expected one"
+   },
+   {
+    "es": "Revisar si el balanceador termina TLS y tiene su propio certificado",
+    "en": "Check whether the load balancer terminates TLS with its own certificate"
+   }
+  ],
+  "cause": {
+   "es": "Certificado vencido, SAN sin el nombre usado, intermedio faltante o reloj del cliente desfasado.",
+   "en": "Expired certificate, SAN missing the name in use, missing intermediate, or client clock skew."
+  },
+  "fix": [
+   {
+    "es": "Renovar e instalar el certificado con la cadena completa",
+    "en": "Renew and install the certificate with the full chain"
+   },
+   {
+    "es": "Actualizar el SAN y recargar el servicio sin reiniciar el servidor",
+    "en": "Update the SAN and reload the service without rebooting the server",
+    "cmd": "nginx -t & systemctl reload nginx"
+   }
+  ],
+  "verify": {
+   "es": "`openssl s_client` muestra verify return code 0 y la fecha nueva.",
+   "en": "`openssl s_client` shows verify return code 0 and the new dates."
+  },
+  "escalate": {
+   "es": "Si el error es solo en clientes viejos, es protocolo/cifrado (TLS 1.0-1.1), no el certificado.",
+   "en": "If only old clients fail, it is protocol/cipher (TLS 1.0-1.1), not the certificate."
+  },
+  "prevent": [
+   {
+    "es": "Alerta a 30/14/7 días del vencimiento y renovación automatizada con ACME.",
+    "en": "Alert at 30/14/7 days to expiry and automate renewal with ACME."
+   }
+  ],
+  "followup": {
+   "es": "¿Por qué un certificado válido puede fallar solo en algunos navegadores?",
+   "en": "Why can a valid certificate fail in only some browsers?"
+  },
+  "tags": [
+   "ssl",
+   "tls",
+   "certificate expired",
+   "san",
+   "chain"
+  ]
+ },
+ {
+  "cat": "tls",
+  "id": "cert-cadena",
+  "level": "L2",
+  "risk": "low",
+  "platforms": [
+   "linux"
+  ],
+  "q": {
+   "es": "¿\"NET::ERR_CERT_AUTHORITY_INVALID\" solo en móviles?",
+   "en": "\"NET::ERR_CERT_AUTHORITY_INVALID\" only on mobile?"
+  },
+  "why": {
+   "es": "Los escritorios suelen traer el intermedio en caché; un cliente nuevo no, y falla la cadena.",
+   "en": "Desktops often cache the intermediate; a fresh client does not, so the chain fails."
+  },
+  "triage": [
+   {
+    "es": "¿Falla en un navegador recién instalado o en incógnito?",
+    "en": "Does it fail in a freshly installed browser or private window?"
+   },
+   {
+    "es": "¿Pasa en Android/iOS pero no en Windows?",
+    "en": "Does it fail on Android/iOS but not Windows?"
+   }
+  ],
+  "diag": [
+   {
+    "es": "Comparar la cadena presentada con la de referencia",
+    "en": "Compare the presented chain with the reference",
+    "cmd": "openssl s_client -connect example.com:443 -servername example.com -CAfile /etc/ssl/certs/ca-certificates.crt"
+   },
+   {
+    "es": "Verificar que el servidor envía los intermedios",
+    "en": "Confirm the server sends the intermediates"
+   },
+   {
+    "es": "Revisar la CA raíz en los dispositivos gestionados",
+    "en": "Check the root CA on managed devices"
+   }
+  ],
+  "cause": {
+   "es": "Falta el certificado intermedio en el servidor o la CA interna no está distribuida por MDM.",
+   "en": "Missing intermediate on the server, or the internal CA is not distributed by MDM."
+  },
+  "fix": [
+   {
+    "es": "Concatenar fullchain (servidor + intermedios)",
+    "en": "Concatenate fullchain (server plus intermediates)"
+   },
+   {
+    "es": "Desplegar la CA raíz interna por MDM a los dispositivos",
+    "en": "Deploy the internal root CA to devices via MDM"
+   }
+  ],
+  "verify": {
+   "es": "Un cliente nuevo y un móvil cargan el sitio sin advertencia.",
+   "en": "A fresh client and a phone load the site with no warning."
+  },
+  "tags": [
+   "intermediate",
+   "chain",
+   "authority invalid",
+   "ca root"
+  ]
+ }
+]
