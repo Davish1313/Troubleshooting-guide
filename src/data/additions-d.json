@@ -1,0 +1,198 @@
+[
+ {
+  "cat": "windows",
+  "id": "windows-bitlocker-recovery",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": ["windows"],
+  "q": { "es": "¿El equipo pide la clave de recuperación de BitLocker al arrancar?", "en": "Does the machine prompt for the BitLocker recovery key at boot?" },
+  "why": { "es": "BitLocker entra en recuperación cuando cambia un componente medido (TPM, Secure Boot, firmware, orden de arranque) o alguien intenta leer el disco fuera del equipo. La clave de 48 dígitos vive en Entra ID o AD, no en el disco.", "en": "BitLocker enters recovery when a measured component changes (TPM, Secure Boot, firmware, boot order) or the disk is read outside the machine. The 48-digit key lives in Entra ID or AD, not on the disk." },
+  "triage": [
+   { "es": "¿Hubo update de BIOS/UEFI, TPM o Secure Boot, o cambio de disco antes del reinicio?", "en": "Was there a BIOS/UEFI, TPM or Secure Boot update, or a disk change before the reboot?" },
+   { "es": "¿El equipo es Entra joined (clave en Entra/Intune) o AD joined (clave en AD)?", "en": "Is the device Entra joined (key in Entra/Intune) or AD joined (key in AD)?" },
+   { "es": "¿Es el disco del sistema o un disco de datos?", "en": "Is it the OS disk or a data disk?" }
+  ],
+  "diag": [
+   { "es": "Ver estado de cifrado y protectores del volumen", "en": "Check volume encryption state and protectors", "cmd": "manage-bde -status C:" },
+   { "es": "Anotar el Key ID de la pantalla de recuperación y listar protectores", "en": "Note the Key ID on the recovery screen and list protectors", "cmd": "manage-bde -protectors -get C:" },
+   { "es": "Buscar la clave en Entra ID → Devices → equipo → BitLocker recovery keys, o en AD → objeto equipo → BitLocker Recovery", "en": "Find the key in Entra ID → Devices → device → BitLocker recovery keys, or AD → computer object → BitLocker Recovery" },
+   { "es": "Confirmar que el firmware no cambió el orden de arranque ni deshabilitó Secure Boot", "en": "Confirm firmware did not change boot order or disable Secure Boot" }
+  ],
+  "cause": { "es": "Cambio de firmware/TPM o Secure Boot, disco movido a otro equipo o protector TPM dañado. Introducir la clave no repara la causa: solo abre el volumen.", "en": "Firmware/TPM or Secure Boot change, disk moved to another machine, or a damaged TPM protector. Entering the key does not fix the cause, it only unlocks the volume." },
+  "fix": [
+   { "es": "Introducir la recovery password de 48 dígitos que corresponde al Key ID", "en": "Enter the 48-digit recovery password matching the Key ID" },
+   { "es": "Si el equipo ya arrancó: suspender BitLocker antes del próximo cambio de firmware y reanudar después", "en": "If the machine boots: suspend BitLocker before the next firmware change and resume afterwards", "cmd": "Suspend-BitLocker -MountPoint C: -RebootCount 1" },
+   { "es": "Si el protector TPM quedó inválido: respaldar la clave y volver a sellar o recrear el protector TPM, solo con la clave a mano", "en": "If the TPM protector is invalid: back up the key, then reseal or recreate the TPM protector, only with the key in hand" },
+   { "es": "No borrar protectores ni desactivar BitLocker para quitarlo: expone los datos y puede impedir el arranque", "en": "Do not delete protectors or turn BitLocker off to remove it: it exposes data and can break boot" }
+  ],
+  "verify": { "es": "El equipo arranca sin pedir recuperación, `manage-bde -status` muestra Protection On y el protector TPM presente.", "en": "The machine boots without recovery, `manage-bde -status` shows Protection On and the TPM protector present." },
+  "escalate": { "es": "Si la clave no aparece en Entra/AD o el disco está dañado, escalar a seguridad/infra antes de formatear: la recovery key también sirve para `repair-bde`.", "en": "If the key is missing from Entra/AD or the disk is damaged, escalate to security/infra before formatting: the recovery key also works with `repair-bde`." },
+  "prevent": [{ "es": "Guardar claves en Entra ID/AD por política y suspender BitLocker antes de updates de BIOS/TPM.", "en": "Store keys in Entra ID/AD by policy and suspend BitLocker before BIOS/TPM updates." }],
+  "tags": ["bitlocker", "recovery key", "manage-bde", "tpm", "secure boot"]
+ },
+ {
+  "cat": "windows",
+  "id": "windows-wifi-8021x",
+  "level": "L2",
+  "risk": "low",
+  "platforms": ["windows"],
+  "q": { "es": "¿Windows no conecta al Wi-Fi corporativo 802.1X (EAP-TLS/PEAP)?", "en": "Does Windows fail to connect to the corporate 802.1X Wi-Fi (EAP-TLS/PEAP)?" },
+  "why": { "es": "802.1X exige certificado de equipo o usuario, CA raíz confiable, perfil con el SSID correcto y una política NPS que autorice al grupo. Un perfil WPA2-Personal o un certificado vencido falla sin decir por qué.", "en": "802.1X requires a machine or user certificate, a trusted root CA, a profile with the right SSID, and an NPS policy that authorizes the group. A WPA2-Personal profile or an expired certificate fails silently." },
+  "triage": [
+   { "es": "¿Falla solo este equipo o toda la oficina?", "en": "Does it fail on this machine only or the whole office?" },
+   { "es": "¿Empezó tras cambiar contraseña, certificado o perfil?", "en": "Did it start after a password, certificate or profile change?" },
+   { "es": "¿El Wi-Fi personal (PSK) sí conecta?", "en": "Does a personal (PSK) Wi-Fi connect?" }
+  ],
+  "diag": [
+   { "es": "Ver estado, SSID y tipo de autenticación", "en": "Check state, SSID and authentication type", "cmd": "netsh wlan show interfaces" },
+   { "es": "Confirmar que el perfil es 802.1X y qué EAP usa", "en": "Confirm the profile is 802.1X and which EAP it uses", "cmd": "netsh wlan show profile name=\"Corp\"" },
+   { "es": "Revisar certificado de equipo en certlm.msc → Personal y la CA raíz en Entidades de certificación raíz de confianza", "en": "Check the machine certificate in certlm.msc → Personal and the root CA under Trusted Root Certification Authorities" },
+   { "es": "Leer eventos de WLAN AutoConfig", "en": "Read WLAN AutoConfig events", "cmd": "Get-WinEvent -LogName 'Microsoft-Windows-WLAN-AutoConfig/Operational' -MaxEvents 30" },
+   { "es": "En el NPS/RADIUS, revisar los eventos 6272/6273 del equipo", "en": "On the NPS/RADIUS, check events 6272/6273 for the machine" }
+  ],
+  "cause": { "es": "Perfil PSK en vez de 802.1X, certificado vencido o emitido a otro equipo, CA raíz faltante, hora desfasada o política NPS que no incluye al grupo.", "en": "PSK profile instead of 802.1X, expired certificate or one issued to another machine, missing root CA, clock skew, or an NPS policy that excludes the group." },
+  "fix": [
+   { "es": "Eliminar el perfil viejo y volver a aplicar el perfil por Intune/GPO", "en": "Delete the old profile and reapply the Intune/GPO profile", "cmd": "netsh wlan delete profile name=\"Corp\"" },
+   { "es": "Renovar el certificado de equipo por autoenrollment o instalar la CA raíz faltante", "en": "Renew the machine certificate via autoenrollment or install the missing root CA" },
+   { "es": "Confirmar que el perfil usa el certificado correcto y el EAP definido (EAP-TLS o PEAP-MSCHAPv2)", "en": "Confirm the profile uses the right certificate and EAP method (EAP-TLS or PEAP-MSCHAPv2)" },
+   { "es": "Forzar políticas y reconectar", "en": "Force policy refresh and reconnect", "cmd": "gpupdate /force" }
+  ],
+  "verify": { "es": "`netsh wlan show interfaces` muestra State connected y autenticación WPA2/WPA3-Enterprise, sin eventos de fallo nuevos.", "en": "`netsh wlan show interfaces` shows State connected and WPA2/WPA3-Enterprise auth, with no new failure events." },
+  "escalate": { "es": "Si el NPS rechaza, revisar NPS/AD y el certificado del servidor RADIUS; no desactivar la validación del certificado del servidor en el cliente.", "en": "If NPS rejects, check NPS/AD and the RADIUS server certificate; do not disable server certificate validation on the client." },
+  "prevent": [{ "es": "Autoenrollment de certificados, un solo perfil por Intune y monitoreo de vencimientos.", "en": "Certificate autoenrollment, a single Intune profile, and expiry monitoring." }],
+  "tags": ["wifi", "802.1x", "eap-tls", "certlm", "nps", "radius"]
+ },
+ {
+  "cat": "email",
+  "id": "mail-spf-dkim-dmarc",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": [],
+  "q": { "es": "¿El correo de la empresa rebota, cae en spam o falla SPF/DKIM/DMARC?", "en": "Does company mail bounce, land in spam, or fail SPF/DKIM/DMARC?" },
+  "why": { "es": "El receptor valida SPF (IP autorizada), DKIM (firma) y DMARC (alineación y política). Un registro duplicado, un relay no autorizado o más de 10 lookups rompen la entrega aunque el correo salga.", "en": "The receiver checks SPF (authorized IP), DKIM (signature) and DMARC (alignment and policy). A duplicate record, unauthorized relay or more than 10 lookups breaks delivery even if mail leaves." },
+  "triage": [
+   { "es": "¿Falla todo el dominio o un remitente/servicio concreto?", "en": "Does it fail for the whole domain or one sender/service?" },
+   { "es": "¿Cambió DNS, proveedor de correo o relay?", "en": "Did DNS, the mail provider or a relay change?" },
+   { "es": "¿El rebote es 550 5.7.x (política) o solo spam?", "en": "Is the bounce 550 5.7.x (policy) or just spam placement?" }
+  ],
+  "diag": [
+   { "es": "Leer el SPF publicado y detectar duplicados", "en": "Read the published SPF and detect duplicates", "cmd": "Resolve-DnsName example.com -Type TXT" },
+   { "es": "Leer la política DMARC", "en": "Read the DMARC policy", "cmd": "Resolve-DnsName _dmarc.example.com -Type TXT" },
+   { "es": "Comprobar los selectores DKIM de M365", "en": "Check the M365 DKIM selectors", "cmd": "Resolve-DnsName selector1._domainkey.example.com -Type CNAME" },
+   { "es": "Comparar la respuesta de dos resolvers públicos", "en": "Compare the answer from two public resolvers", "cmd": "nslookup -type=txt example.com 8.8.8.8" },
+   { "es": "Revisar Authentication-Results en un mensaje recibido y el message trace en M365", "en": "Check Authentication-Results on a received message and the M365 message trace" },
+   { "es": "Contar lookups SPF (máximo 10) y confirmar que no hay dos registros v=spf1", "en": "Count SPF lookups (max 10) and confirm there are not two v=spf1 records" }
+  ],
+  "cause": { "es": "Dos registros SPF, +all o ~all mal puesto, más de 10 lookups, DKIM sin firmar o selector rotado, DMARC sin alineación, o p=reject aplicado antes de probar.", "en": "Two SPF records, +all or a misplaced ~all, more than 10 lookups, DKIM not signing or a rotated selector, DMARC misalignment, or p=reject before testing." },
+  "fix": [
+   { "es": "Dejar un único SPF que autorice solo los relays reales y termine en -all", "en": "Keep a single SPF authorizing only real relays and ending in -all" },
+   { "es": "Habilitar DKIM en M365 y publicar los CNAME selector1/selector2", "en": "Enable DKIM in M365 and publish the selector1/selector2 CNAMEs" },
+   { "es": "Publicar DMARC en p=none con rua para observar y luego pasar a quarantine/reject", "en": "Publish DMARC at p=none with rua for monitoring, then move to quarantine/reject" },
+   { "es": "Si hay muchas fuentes, evaluar SPF flattening con el proveedor en vez de superar 10 lookups", "en": "With many sources, evaluate SPF flattening with the provider instead of exceeding 10 lookups" },
+   { "es": "Para un dominio que no envía correo: v=spf1 -all y DMARC p=reject", "en": "For a domain that sends no mail: v=spf1 -all and DMARC p=reject" }
+  ],
+  "verify": { "es": "Un solo SPF publicado; un correo de prueba muestra SPF=pass, DKIM=pass y DMARC=pass en los headers, y el rebote desaparece.", "en": "A single SPF record; a test message shows SPF=pass, DKIM=pass and DMARC=pass in the headers, and the bounce is gone." },
+  "escalate": { "es": "Si hay suplantación activa o el problema es reputación/IP, es seguridad/abuse, no un cambio de DNS.", "en": "If there is active spoofing or the issue is IP reputation, it is security/abuse, not a DNS change." },
+  "prevent": [{ "es": "Inventario de remitentes, DMARC rua monitoreado y alertas ante cambios de DNS.", "en": "Sender inventory, monitored DMARC rua, and alerts on DNS changes." }],
+  "tags": ["spf", "dkim", "dmarc", "email", "dns", "deliverability"]
+ },
+ {
+  "cat": "security",
+  "id": "ransomware-containment",
+  "level": "L2",
+  "risk": "high",
+  "platforms": [],
+  "q": { "es": "¿Hay indicios de ransomware (archivos cifrados, nota de rescate, alerta EDR)?", "en": "Are there signs of ransomware (encrypted files, ransom note, EDR alert)?" },
+  "why": { "es": "La prioridad no es limpiar sino contener el cifrado y preservar evidencia: cada minuto con red activa puede alcanzar backups y shares.", "en": "The priority is not cleanup but containing encryption and preserving evidence: every minute with live network access can reach backups and shares." },
+  "triage": [
+   { "es": "¿Está cifrando ahora o ya terminó? ¿Afecta un equipo o varios?", "en": "Is it encrypting now or already finished? One machine or several?" },
+   { "es": "¿Hay backups offline/inmutables y están fuera de la red?", "en": "Are there offline/immutable backups, and are they off the network?" },
+   { "es": "¿La cuenta comprometida tiene privilegios de dominio o cloud?", "en": "Does the compromised account have domain or cloud privileges?" }
+  ],
+  "diag": [
+   { "es": "Aislar primero: desconectar cable/Wi-Fi o deshabilitar el adaptador; no apagar salvo indicación de IR porque se pierde la memoria", "en": "Isolate first: unplug the cable/Wi-Fi or disable the adapter; do not power off unless IR asks, because memory is lost" },
+   { "es": "Registrar hora, host, usuario, extensión cifrada y texto de la nota; fotografiar la pantalla", "en": "Record time, host, user, encrypted extension and note text; photograph the screen" },
+   { "es": "Revisar EDR y accesos remotos recientes (VPN/RDP)", "en": "Review EDR and recent remote access (VPN/RDP)" },
+   { "es": "Identificar el vector probable: phishing, RDP expuesto, VPN sin MFA o USB", "en": "Identify the likely vector: phishing, exposed RDP, VPN without MFA, or USB" },
+   { "es": "En cloud, revisar reglas de reenvío, MFA y sesiones activas del usuario", "en": "In the cloud, check forwarding rules, MFA and active sessions for the user" }
+  ],
+  "cause": { "es": "Acceso inicial por phishing, RDP/VPN sin MFA o credenciales filtradas; el cifrado se propaga por shares, backups accesibles y cuentas con privilegios.", "en": "Initial access via phishing, RDP/VPN without MFA or leaked credentials; encryption spreads through shares, reachable backups and privileged accounts." },
+  "fix": [
+   { "es": "Contener: aislar hosts, segmentar VLAN/shares y bloquear C2 en firewall/proxy", "en": "Contain: isolate hosts, segment VLANs/shares and block C2 at the firewall/proxy" },
+   { "es": "Deshabilitar cuentas comprometidas y revocar sesiones", "en": "Disable compromised accounts and revoke sessions", "cmd": "Revoke-MgUserSignInSession -UserId usuario@dominio.com" },
+   { "es": "Preservar evidencia (disco, logs, memoria si IR lo pide) antes de reimagenar", "en": "Preserve evidence (disk, logs, memory if IR requests it) before reimaging" },
+   { "es": "No pagar el rescate ni restaurar backups hasta confirmar que están limpios y el vector cerrado", "en": "Do not pay the ransom or restore backups until they are confirmed clean and the vector is closed" },
+   { "es": "Reimagen desde imagen confiable, restaurar desde backup verificado y rotar credenciales", "en": "Reimage from a trusted image, restore from a verified backup and rotate credentials" }
+  ],
+  "verify": { "es": "EDR sin detecciones nuevas, no reaparece la nota, los backups restaurados cuadran y los accesos remotos quedaron cerrados.", "en": "EDR shows no new detections, the note does not reappear, restored backups reconcile, and remote access is closed." },
+  "escalate": { "es": "Si hay cifrado de hipervisor/backups, compromiso de Domain Admin o datos personales, activar IR/legal/comunicación; no seguir en solitario.", "en": "If hypervisor/backups are encrypted, Domain Admin is compromised, or personal data is involved, activate IR/legal/comms; do not go it alone." },
+  "prevent": [{ "es": "Backups inmutables/offline, MFA en VPN/RDP, EDR, parcheo de borde, mínimo privilegio y segmentación.", "en": "Immutable/offline backups, MFA on VPN/RDP, EDR, edge patching, least privilege and segmentation." }],
+  "tags": ["ransomware", "incident response", "containment", "backups", "edr"]
+ },
+ {
+  "cat": "mfa",
+  "id": "entra-conditional-access-block",
+  "level": "L2",
+  "risk": "medium",
+  "platforms": [],
+  "q": { "es": "¿El login falla con AADSTS53000/53001/53002/53003 aunque la contraseña es correcta?", "en": "Does sign-in fail with AADSTS53000/53001/53002/53003 even with the right password?" },
+  "why": { "es": "Conditional Access evalúa usuario, app, dispositivo, ubicación y riesgo después del primer factor; si el dispositivo no cumple o la política bloquea, no se emite token.", "en": "Conditional Access evaluates user, app, device, location and risk after the first factor; if the device is not compliant or the policy blocks, no token is issued." },
+  "triage": [
+   { "es": "¿Falla en una app, en el navegador o en todo?", "en": "Does it fail in one app, the browser, or everywhere?" },
+   { "es": "¿El equipo es corporativo y está en Intune?", "en": "Is the machine corporate and enrolled in Intune?" },
+   { "es": "¿Cuál es el código exacto y el Correlation ID?", "en": "What is the exact code and Correlation ID?" }
+  ],
+  "diag": [
+   { "es": "Pedir el código AADSTS y el Correlation ID de la pantalla de error", "en": "Get the AADSTS code and Correlation ID from the error screen" },
+   { "es": "Entra ID → Monitoring & health → Sign-in logs → filtrar usuario y fallo → pestaña Conditional Access", "en": "Entra ID → Monitoring & health → Sign-in logs → filter user and failure → Conditional Access tab" },
+   { "es": "Ver qué política falló y sus condiciones (dispositivo compliant/joined, app aprobada, ubicación, riesgo)", "en": "See which policy failed and its conditions (compliant/joined device, approved app, location, risk)" },
+   { "es": "En Windows, ver estado de join y registro", "en": "On Windows, check join and registration state", "cmd": "dsregcmd /status" },
+   { "es": "En Intune, Devices → equipo → Compliance: qué setting falla", "en": "In Intune, Devices → device → Compliance: which setting fails" },
+   { "es": "Confirmar licencia Intune y que el registro del dispositivo terminó", "en": "Confirm the Intune license and that device registration completed" }
+  ],
+  "cause": { "es": "Dispositivo no enrolled o no compliant, hybrid join incompleto, navegador que no presenta identidad (InPrivate), app no aprobada, ubicación bloqueada o MFA no completado.", "en": "Device not enrolled or not compliant, incomplete hybrid join, browser not presenting identity (InPrivate), unapproved app, blocked location, or MFA not completed." },
+  "fix": [
+   { "es": "Completar enrollment/compliance y sincronizar el equipo; reintentar tras unos minutos", "en": "Complete enrollment/compliance and sync the device; retry after a few minutes" },
+   { "es": "Corregir la condición que falló: app aprobada, red corporativa/VPN o MFA", "en": "Fix the condition that failed: approved app, corporate network/VPN, or MFA" },
+   { "es": "Si el bloqueo es legítimo, no excluir al usuario sin aprobación: ajustar la política o dar acceso temporal documentado", "en": "If the block is legitimate, do not exclude the user without approval: adjust the policy or grant documented temporary access" },
+   { "es": "En navegador, usar el perfil corporativo/Edge y evitar InPrivate; en macOS/iOS aceptar el certificado de dispositivo", "en": "In the browser, use the corporate profile/Edge and avoid InPrivate; on macOS/iOS accept the device certificate" }
+  ],
+  "verify": { "es": "Un nuevo sign-in figura como Success, sin fallo de CA, y la app abre con el mismo usuario.", "en": "A new sign-in shows Success with no CA failure, and the app opens with the same user." },
+  "escalate": { "es": "Si una política correcta bloquea a un VIP o a todos, escalar a identity security; no desactivar la política global para probar.", "en": "If a correct policy blocks a VIP or everyone, escalate to identity security; do not disable the global policy to test." },
+  "prevent": [{ "es": "Políticas en report-only antes de enforce, cuentas break-glass excluidas y compliance monitoreada.", "en": "Report-only policies before enforcement, excluded break-glass accounts, and monitored compliance." }],
+  "tags": ["conditional access", "aadsts53003", "intune", "dsregcmd", "mfa", "compliance"]
+ },
+ {
+  "cat": "printers",
+  "id": "windows-print-server-hardening",
+  "level": "L2",
+  "risk": "high",
+  "platforms": ["windows"],
+  "q": { "es": "¿Hay que endurecer el print server o el spooler tras PrintNightmare?", "en": "Do you need to harden the print server or spooler after PrintNightmare?" },
+  "why": { "es": "El spooler corre como SYSTEM y acepta drivers y RPC remotos; Point and Print mal configurado permite instalar drivers maliciosos. Endurecer sin romper impresión requiere orden.", "en": "The spooler runs as SYSTEM and accepts remote drivers and RPC; misconfigured Point and Print lets malicious drivers be installed. Hardening without breaking printing requires order." },
+  "triage": [
+   { "es": "¿Este equipo es print server, DC o solo cliente?", "en": "Is this machine a print server, a DC, or only a client?" },
+   { "es": "¿Qué drivers usan las colas: Type 3/legacy o Type 4/package-aware?", "en": "Which drivers do the queues use: Type 3/legacy or Type 4/package-aware?" },
+   { "es": "¿Hay GPO con RestrictDriverInstallationToAdministrators=0 o NoWarningNoElevationOnInstall=1?", "en": "Is there a GPO with RestrictDriverInstallationToAdministrators=0 or NoWarningNoElevationOnInstall=1?" }
+  ],
+  "diag": [
+   { "es": "Listar colas, drivers y trabajos atascados", "en": "List queues, drivers and stuck jobs", "cmd": "Get-Printer; Get-PrinterDriver" },
+   { "es": "Revisar servicio y puertos del spooler", "en": "Check the spooler service and ports", "cmd": "Get-Service Spooler; Get-PrinterPort" },
+   { "es": "Auditar las GPO de Point and Print", "en": "Audit the Point and Print GPOs", "cmd": "Get-GPOReport -All -ReportType Xml | Select-String \"RestrictDriverInstallationToAdministrators|NoWarningNoElevationOnInstall\"" },
+   { "es": "Confirmar parches de PrintNightmare y versión de Windows", "en": "Confirm PrintNightmare patches and Windows version" },
+   { "es": "Ver si el spooler está activo en DC o servidores que no imprimen", "en": "Check whether the spooler runs on DCs or servers that do not print" }
+  ],
+  "cause": { "es": "Spooler habilitado donde no hace falta, drivers legacy, Point and Print sin lista de servidores aprobados, o la clave de registro quedó en 0 tras un workaround viejo.", "en": "Spooler enabled where it is not needed, legacy drivers, Point and Print without an approved server list, or the registry key left at 0 after an old workaround." },
+  "fix": [
+   { "es": "Deshabilitar el spooler en DC y servidores que no imprimen (GPO → System Services)", "en": "Disable the spooler on DCs and servers that do not print (GPO → System Services)" },
+   { "es": "Habilitar 'Limits print driver installation to Administrators' (RestrictDriverInstallationToAdministrators=1)", "en": "Enable 'Limits print driver installation to Administrators' (RestrictDriverInstallationToAdministrators=1)" },
+   { "es": "Configurar Point and Print Restrictions: solo servidores FQDN aprobados y warning+elevation al instalar/actualizar", "en": "Configure Point and Print Restrictions: only approved FQDN servers and warning+elevation on install/update" },
+   { "es": "Migrar a Package Point and Print / Type 4 o Universal Print donde sea posible", "en": "Migrate to Package Point and Print / Type 4 or Universal Print where possible" },
+   { "es": "En clientes, bloquear conexiones entrantes: 'Allow Print Spooler to accept client connections' = Disabled (no en print servers)", "en": "On clients, block inbound connections: 'Allow Print Spooler to accept client connections' = Disabled (not on print servers)" }
+  ],
+  "verify": { "es": "Los usuarios imprimen a las colas aprobadas; conectar una impresora no aprobada pide elevación o falla; el spooler está Disabled en DC.", "en": "Users print to approved queues; connecting an unapproved printer prompts for elevation or fails; the spooler is Disabled on DCs." },
+  "escalate": { "es": "Si una app o driver legacy deja de imprimir, validar con el fabricante antes de bajar el hardening; no poner RestrictDriverInstallationToAdministrators=0 en producción.", "en": "If a legacy app or driver stops printing, validate with the vendor before lowering hardening; do not set RestrictDriverInstallationToAdministrators=0 in production." },
+  "prevent": [{ "es": "Inventario de drivers/colas, GPO auditada, parcheo del print server y revisión trimestral.", "en": "Driver/queue inventory, audited GPO, print server patching and quarterly review." }],
+  "tags": ["printnightmare", "point and print", "spooler", "restrictdriverinstallationtoadministrators", "gpo"]
+ }
+]

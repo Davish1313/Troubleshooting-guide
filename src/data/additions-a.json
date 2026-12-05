@@ -117,9 +117,9 @@
     "cmd": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001} -MaxEvents 5"
    },
    {
-    "es": "Revisar drivers firmados y actualizaciones recientes",
-    "en": "Check signed drivers and recent updates",
-    "cmd": "verifier /standard /all"
+    "es": "Revisar drivers y actualizaciones recientes (Driver Verifier solo en equipo de prueba)",
+    "en": "Review recent drivers and updates (Driver Verifier only on a test machine)",
+    "cmd": "driverquery /v"
    }
   ],
   "cause": {
@@ -581,7 +581,7 @@
    {
     "es": "Reiniciar los servicios de update y limpiar la caché",
     "en": "Restart update services and clear the cache",
-    "cmd": "net stop wuauserv & net stop bits & rd /s /q C:\\Windows\\SoftwareDistribution"
+    "cmd": "net stop wuauserv & net stop bits & rd /s /q C:\\Windows\\SoftwareDistribution & net start bits & net start wuauserv"
    }
   ],
   "verify": {
@@ -774,7 +774,7 @@
    {
     "es": "Ver qué GPO ganan y desde qué DC",
     "en": "See which GPOs win and from which DC",
-    "cmd": "gpresult /h C:\\Temp\\gp.html"
+    "cmd": "gpresult /h %TEMP%\\gp.html"
    },
    {
     "es": "Confirmar pertenencia a grupo y filtrado WMI",
@@ -796,9 +796,9 @@
     "en": "Move the object to the right OU and fix filters"
    },
    {
-    "es": "Verificar replicación de SYSVOL/DFSR antes de tocar la GPO",
-    "en": "Verify SYSVOL/DFSR replication before editing the GPO",
-    "cmd": "dfsrmig /getmigrationstate"
+    "es": "Verificar replicación de SYSVOL/DFSR antes de tocar la GPO (dcdiag/repadmin)",
+    "en": "Verify SYSVOL/DFSR replication before editing the GPO (dcdiag/repadmin)",
+    "cmd": "dcdiag /test:sysvolcheck & repadmin /replsummary"
    }
   ],
   "verify": {

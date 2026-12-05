@@ -53,7 +53,7 @@
       cat: "Categoría",
       copyCmd: "Copiar comando",
       multimatch: "Multiplataforma",
-      railNote: "Los ítems multiplataforma aparecen en todos los filtros.",
+      railNote: "Los ítems multiplataforma tienen su propio filtro y no se mezclan con las plataformas.",
       print: "Imprimir",
       source: "Fuente"
     },
@@ -107,7 +107,7 @@
       cat: "Category",
       copyCmd: "Copy command",
       multimatch: "Cross-platform",
-      railNote: "Cross-platform items appear under every filter.",
+      railNote: "Cross-platform items have their own filter and are not mixed into platform views.",
       print: "Print",
       source: "Source"
     }
@@ -203,9 +203,12 @@
 
   /* ---------- filters ---------- */
 
+  const UNIVERSAL = "universal";
+
   function matchPlatform(rec, p) {
     if (p === "all") return true;
-    if (!rec.platforms || !rec.platforms.length) return true; // universal
+    if (p === UNIVERSAL) return !rec.platforms || !rec.platforms.length;
+    if (!rec.platforms || !rec.platforms.length) return false;
     return rec.platforms.includes(p);
   }
 
@@ -248,12 +251,16 @@
     };
     LEVELS.forEach(([l]) => (counts.level[l] = 0));
     PLATFORMS.forEach(([p]) => (counts.platform[p] = 0));
+    counts.universal = 0;
     DB.categories.forEach((c) => (counts.cat[c.id] = 0));
 
     filtered({ ignoreLevel: true }).forEach((r) => {
       counts.level[r.level] = (counts.level[r.level] || 0) + 1;
-      PLATFORMS.forEach(([p]) => {
-        if (!r.platforms || !r.platforms.length || r.platforms.includes(p)) counts.platform[p]++;
+    });
+    filtered({ ignoreLevel: true, ignorePlatform: true }).forEach((r) => {
+      if (!r.platforms || !r.platforms.length) counts.universal++;
+      else PLATFORMS.forEach(([p]) => {
+        if (r.platforms.includes(p)) counts.platform[p]++;
       });
     });
     filtered({ ignoreCat: true }).forEach((r) => (counts.cat[r.cat] = (counts.cat[r.cat] || 0) + 1));
@@ -283,6 +290,12 @@
     pl.appendChild(
       row(t("allF"), filtered({ ignorePlatform: true }).length, state.platform === "all", () => {
         state.platform = "all";
+        commit();
+      })
+    );
+    pl.appendChild(
+      row(t("universal"), counts.universal || 0, state.platform === UNIVERSAL, () => {
+        state.platform = state.platform === UNIVERSAL ? "all" : UNIVERSAL;
         commit();
       })
     );

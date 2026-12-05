@@ -1,16 +1,16 @@
 # IT Troubleshooting Guide
 
-Manual de campo offline para soporte IT: 157 ítems bilingües (ES/EN), ordenados por nivel L1/L2/L3, con triaje, diagnóstico, causa, solución y verificación.
+Manual de campo offline para soporte IT: 163 ítems bilingües (ES/EN), ordenados por nivel L1/L2/L3, con triaje, diagnóstico, causa, solución y verificación.
 
 **Abrí `index.html` en cualquier navegador.** No hay servidor, ni instalación, ni dependencias.
 
 ## Qué incluye
 
-- **157 ítems · 30 categorías** — de "no recibo correos" a "CrashLoopBackOff", pasando por Windows, Active Directory, TLS, RAID, Proxmox y permisos cloud.
+- **163 ítems · 30 categorías** — de "no recibo correos" a "CrashLoopBackOff", pasando por Windows, Active Directory, TLS, RAID, Proxmox y permisos cloud.
 - **Bilingüe real** — cada campo tiene versión ES y EN; el selector de idioma cambia toda la interfaz.
 - **Niveles** — L1 helpdesk, L2 administración/CLI, L3 infraestructura.
 - **Búsqueda tolerante** — ignora tildes y mayúsculas, busca en pregunta, pasos, comandos y etiquetas (`buzon`, `0x800f081f`, `AccessDenied`).
-- **Filtros por nivel, plataforma y categoría** — los ítems multiplataforma aparecen en todos los filtros de plataforma.
+- **Filtros por nivel, plataforma y categoría** — los ítems multiplataforma tienen su propio filtro y no se mezclan con las plataformas.
 - **Comandos en monoespaciada con botón de copiar** — los comandos destructivos piden confirmación antes de copiar.
 - **Enlaces profundos** — cada ítem tiene URL propia (`index.html#rbac-insufficient-service-account-permissions`).
 - **Modo estudio** — marcar sabidos, filtrar no sabidos, ítem al azar; el progreso queda en `localStorage`.
@@ -33,7 +33,7 @@ Atajos: `/` o `Ctrl/Cmd+K` enfocan la búsqueda; `Esc` limpia la búsqueda o cie
 | Filtro | Qué hace |
 |---|---|
 | Nivel | L1, L2 o L3 |
-| Plataforma | Windows, macOS, iOS, Linux, Docker, Kubernetes; los ítems universales no se ocultan |
+| Plataforma | Windows, macOS, iOS, Linux, Docker, Kubernetes; Multiplataforma agrupa los ítems que aplican a todas |
 | Categoría | Agrupadas en Cliente, Sistema operativo, Infraestructura, Contenedores y Oficio |
 | Búsqueda | Síntoma, código de error, comando o etiqueta, en ES o EN |
 
@@ -71,7 +71,7 @@ Los ítems nuevos usan un esquema de runbook:
 
 ```
 .
-├── index.html                     # Guía nueva (generada, 157 ítems)
+├── index.html                     # Guía nueva (generada, 163 ítems)
 ├── build.mjs                      # Ensambla index.html desde src/
 ├── validate.mjs                   # Valida esquema, ids, paridad ES/EN y plataformas
 ├── migrate.mjs                    # Extrae los 118 ítems de la v2 a src/data/legacy.json
@@ -116,7 +116,7 @@ node build.mjs      # regenera index.html e informa categorías/ítems/peso
 
 ## Verificación
 
-- `node validate.mjs`: 157 ítems, ids únicos, paridad de campos ES/EN, plataformas válidas.
+- `node validate.mjs`: 163 ítems, ids únicos, paridad de campos ES/EN, plataformas válidas.
 - Render probado en Chrome headless a 1440 px y 390 px: sin overflow horizontal, búsqueda con tildes, deep links, filtros, modo oscuro/claro, persistencia y export.
 - Sin datos de usuario, sin backend, sin llamadas de red en runtime.
 

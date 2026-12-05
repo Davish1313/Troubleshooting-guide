@@ -101,8 +101,8 @@
     },
     "steps": [
      {
-      "es": "M365 Admin → Teams & Groups → Shared Mailboxes → Add",
-      "en": "M365 Admin → Teams & Groups → Shared Mailboxes → Add"
+      "es": "Exchange admin center → Recipients → Mailboxes → Add shared mailbox (o PowerShell: New-Mailbox -Shared)",
+      "en": "Exchange admin center → Recipients → Mailboxes → Add shared mailbox (or PowerShell: New-Mailbox -Shared)"
      },
      {
       "es": "Asignar Full Access o Send As permissions",
@@ -113,8 +113,8 @@
       "en": "Members can add it directly in Outlook (auto-mapping)"
      },
      {
-      "es": "Si auto-mapping no funciona: agregar manualmente File → Account Settings",
-      "en": "If auto-mapping fails: add manually File → Account Settings"
+      "es": "Si auto-mapping falla: agregar el buzón como cuenta adicional en Outlook (o revisar Automapping en Exchange)",
+      "en": "If auto-mapping fails: add the mailbox as an additional account in Outlook (or check Automapping in Exchange)"
      },
      {
       "es": "No requiere licencia propia si < 50GB; convertir buzón usuario a shared si deja empresa",
@@ -133,8 +133,8 @@
     },
     "steps": [
      {
-      "es": "Crear nuevo perfil Outlook",
-      "en": "Create a new Outlook profile"
+      "es": "Nuevo Outlook: cerrar sesión y re-agregar la cuenta (no usa perfiles); Outlook clásico: crear perfil nuevo",
+      "en": "New Outlook: sign out and re-add the account (no profiles); classic Outlook: create a new profile"
      },
      {
       "es": "Verificar registros Autodiscover DNS",
@@ -170,16 +170,16 @@
       "en": "Verify user identity via manager/ID"
      },
      {
-      "es": "En Azure AD: remover métodos MFA actuales",
-      "en": "In Azure AD: remove current MFA methods"
+      "es": "En Microsoft Entra ID: eliminar los métodos MFA actuales del usuario",
+      "en": "In Microsoft Entra ID: delete the user's current MFA methods"
      },
      {
       "es": "Ayudar usuario a registrarse en nuevo dispositivo",
       "en": "Help user register on new device"
      },
      {
-      "es": "Re-habilitar MFA inmediatamente después",
-      "en": "Re-enable MFA immediately after"
+      "es": "Verificar que la política (Conditional Access o MFA por usuario) siga exigiendo MFA; con CA no hay toggle por usuario",
+      "en": "Confirm the policy (Conditional Access or per-user MFA) still requires MFA; with CA there is no per-user toggle"
      }
     ]
    },
@@ -189,13 +189,13 @@
     "platforms": [],
     "risk": "medium",
     "q": {
-     "es": "¿Fallos de inicio de sesión en Azure AD?",
-     "en": "Azure AD sign-in failures?"
+     "es": "¿Fallos de inicio de sesión en Microsoft Entra ID?",
+     "en": "Microsoft Entra ID sign-in failures?"
     },
     "steps": [
      {
-      "es": "Verificar Azure AD Sign-in Logs para códigos de error",
-      "en": "Check Azure AD Sign-in Logs for error codes"
+      "es": "Verificar Microsoft Entra ID Sign-in Logs para códigos de error",
+      "en": "Check Microsoft Entra ID Sign-in Logs for error codes"
      },
      {
       "es": "Causas: Conditional Access, MFA no completado, cuenta deshabilitada",
@@ -217,21 +217,21 @@
     "platforms": [],
     "risk": "low",
     "q": {
-     "es": "¿Usuario no sincroniza con Azure AD?",
-     "en": "User not syncing with Azure AD?"
+     "es": "¿Usuario no sincroniza con Microsoft Entra ID?",
+     "en": "User not syncing with Microsoft Entra ID?"
     },
     "steps": [
      {
-      "es": "Verificar estado de sincronización en Azure AD Connect",
-      "en": "Check sync status in Azure AD Connect"
+      "es": "Verificar estado de sincronización en Microsoft Entra Connect",
+      "en": "Check sync status in Microsoft Entra Connect"
      },
      {
       "es": "Ejecutar: Start-ADSyncSyncCycle -PolicyType Delta",
       "en": "Run: Start-ADSyncSyncCycle -PolicyType Delta"
      },
      {
-      "es": "Revisar errores en Azure AD Connect Health Portal",
-      "en": "Review errors in Azure AD Connect Health Portal"
+      "es": "Revisar errores en Microsoft Entra Connect Health Portal",
+      "en": "Review errors in Microsoft Entra Connect Health Portal"
      },
      {
       "es": "Verificar sufijo UPN coincide con dominio verificado",
@@ -250,8 +250,8 @@
     },
     "steps": [
      {
-      "es": "Azure AD → User → Authentication Methods",
-      "en": "Azure AD → User → Authentication Methods"
+      "es": "Microsoft Entra ID → Usuarios → Métodos de autenticación",
+      "en": "Microsoft Entra ID → Users → Authentication methods"
      },
      {
       "es": "Eliminar métodos MFA existentes",
@@ -804,8 +804,8 @@
     },
     "steps": [
      {
-      "es": "Limpiar caché: %AppData%\\Microsoft\\Teams",
-      "en": "Clear cache: %AppData%\\Microsoft\\Teams"
+      "es": "Nuevo Teams: Configuración → Acerca de → Restablecer app; o borrar %LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams (Windows)",
+      "en": "New Teams: Settings → About → Reset app; or delete %LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams (Windows)"
      },
      {
       "es": "Verificar CPU/RAM y latencia de red",
@@ -832,12 +832,12 @@
     },
     "steps": [
      {
-      "es": "Windows: Settings → Privacy → Screen Recording → allow Teams",
-      "en": "Windows: Settings → Privacy → Screen Recording → allow Teams"
+      "es": "Windows: Settings → Privacy & security → App permissions → Screen recording → permitir Teams",
+      "en": "Windows: Settings → Privacy & security → App permissions → Screen recording → allow Teams"
      },
      {
-      "es": "Mac: System Prefs → Security → Screen Recording",
-      "en": "Mac: System Prefs → Security → Screen Recording"
+      "es": "Mac: System Settings → Privacy & Security → Screen Recording → habilitar Teams",
+      "en": "Mac: System Settings → Privacy & Security → Screen Recording → enable Teams"
      },
      {
       "es": "Verificar política de reuniones en Teams Admin Center",
@@ -872,8 +872,8 @@
       "en": "Verify license in M365 Admin"
      },
      {
-      "es": "Revisar Azure AD Sign-in logs para bloqueos de CA",
-      "en": "Review Azure AD Sign-in logs for CA blocks"
+      "es": "Revisar Microsoft Entra ID Sign-in logs para bloqueos de CA",
+      "en": "Review Microsoft Entra ID Sign-in logs for CA blocks"
      }
     ]
    },
@@ -1134,8 +1134,8 @@
       "en": "Review document version history"
      },
      {
-      "es": "Revisar audit logs en M365 Compliance Center",
-      "en": "Check audit logs in M365 Compliance Center"
+      "es": "Revisar audit logs en Microsoft Purview",
+      "en": "Check audit logs in Microsoft Purview"
      },
      {
       "es": "Admins: usar SharePoint Admin Center para restauraciones del sitio",
@@ -1519,12 +1519,12 @@
       "en": "Verify network certificate (Profile/MDM updated)"
      },
      {
-      "es": "Resetear TCP/IP: System Settings → Network → Reset",
-      "en": "Reset TCP/IP: System Settings → Network → Reset"
+      "es": "Renovar DHCP o eliminar y recrear el servicio Wi-Fi en System Settings → Network",
+      "en": "Renew the DHCP lease or delete and recreate the Wi-Fi service in System Settings → Network"
      },
      {
-      "es": "Revisar logs: /var/log/wifi.log",
-      "en": "Check logs: /var/log/wifi.log"
+      "es": "Revisar logs: log show --predicate 'subsystem == \"com.apple.wifi\"' --last 30m",
+      "en": "Check logs: log show --predicate 'subsystem == \"com.apple.wifi\"' --last 30m"
      }
     ]
    },
@@ -1609,8 +1609,8 @@
       "en": "Use local account temporarily if available"
      },
      {
-      "es": "Ejecutar: dsconfigad -show | grep Admin para status AD",
-      "en": "Run: dsconfigad -show | grep Admin for AD status"
+      "es": "Verificar expiración en AD: Get-ADUser <usuario> -Properties PasswordExpired,PasswordLastSet (PowerShell en un DC)",
+      "en": "Check expiry in AD: Get-ADUser <user> -Properties PasswordExpired,PasswordLastSet (PowerShell on a DC)"
      },
      {
       "es": "Contactar admin para resincronización si es necesario",
@@ -1654,7 +1654,7 @@
     "platforms": [
      "macos"
     ],
-    "risk": "low",
+    "risk": "high",
     "q": {
      "es": "¿macOS: FileVault bloqueado — no puede iniciar sesión?",
      "en": "macOS: FileVault locked — cannot log in?"
@@ -1665,8 +1665,8 @@
       "en": "Use FileVault Recovery Key (stored in Jamf/AD)"
      },
      {
-      "es": "Si no hay recovery key: boot en Recovery Mode → Disk Utility → Unlock",
-      "en": "If no recovery key: boot into Recovery Mode → Disk Utility → Unlock"
+      "es": "Sin recovery key el disco no se puede desbloquear: si el usuario aún conoce su contraseña de inicio puede desbloquear desde Recovery; si no, la única salida es borrar el disco y reinstalar (los datos no se recuperan)",
+      "en": "Without the recovery key the disk cannot be unlocked: if the user still knows their login password they can unlock from Recovery; otherwise the only path is to erase the disk and reinstall (data is not recoverable)"
      },
      {
       "es": "Revisar en Jamf: dispositivo → Management → FileVault key",
@@ -1691,20 +1691,20 @@
     },
     "steps": [
      {
-      "es": "Verificar: System Settings → Privacy → Kerberos extension habilitada",
-      "en": "Check: System Settings → Privacy → Kerberos extension enabled"
+      "es": "Verificar perfil SSO/Kerberos: System Settings → General → Device Management (o Privacy & Security → Profiles en macOS antiguos)",
+      "en": "Check the SSO/Kerberos profile: System Settings → General → Device Management (or Privacy & Security → Profiles on older macOS)"
      },
      {
       "es": "Confirmar time sync: fecha/hora correcta (Kerberos requiere <5min drift)",
       "en": "Confirm time sync: correct date/time (Kerberos requires <5min drift)"
      },
      {
-      "es": "Probar: kinit usuario@DOMAIN.LOCAL para obtener ticket",
-      "en": "Try: kinit user@DOMAIN.LOCAL to get ticket"
+      "es": "Ver estado del SSO: app-sso -l y probar kinit usuario@DOMAIN.LOCAL para obtener ticket",
+      "en": "Check SSO status: app-sso -l and try kinit user@DOMAIN.LOCAL to get a ticket"
      },
      {
-      "es": "Si enlazado a AD: re-enlazar con dsconfigad -remove && dsconfigad -add",
-      "en": "If AD bound: rebind with dsconfigad -remove && dsconfigad -add"
+      "es": "Si está enlazado a AD: re-enlazar con dsconfigad -remove -force y luego dsconfigad -add con -domain, -username, -password y -ou (pedir credenciales; no escribirlas en el ticket)",
+      "en": "If AD bound: rebind with dsconfigad -remove -force and then dsconfigad -add with -domain, -username, -password and -ou (prompt for credentials; never paste them into the ticket)"
      },
      {
       "es": "Verificar DNS resuelve el dominio: dig domain.local",
@@ -2013,7 +2013,7 @@
     "platforms": [
      "ios"
     ],
-    "risk": "low",
+    "risk": "medium",
     "q": {
      "es": "¿iOS: Cómo remover profile/MDM enrollment?",
      "en": "iOS: How to remove profile/MDM enrollment?"
@@ -2229,8 +2229,8 @@
       "en": "Check hostname/IP changed (reimage, network change)"
      },
      {
-      "es": "Abrir Terminal → security framework status para enrollment",
-      "en": "Open Terminal → security framework status for enrollment"
+      "es": "Abrir Terminal: sudo jamf checkJSSConnection y sudo jamf manage",
+      "en": "Open Terminal: sudo jamf checkJSSConnection and sudo jamf manage"
      },
      {
       "es": "Forzar checkin: sudo jamf recon",
@@ -2285,12 +2285,12 @@
     },
     "steps": [
      {
-      "es": "Jamf Pro → Settings → Accounts → Wi-Fi",
-      "en": "Jamf Pro → Settings → Accounts → Wi-Fi"
+      "es": "Jamf Pro → Computers → Configuration Profiles → New → Network payload (Wi-Fi)",
+      "en": "Jamf Pro → Computers → Configuration Profiles → New → Network payload (Wi-Fi)"
      },
      {
-      "es": "Crear Configuration Profile con WPA2/WPA3 settings",
-      "en": "Create Configuration Profile with WPA2/WPA3 settings"
+      "es": "Configurar SSID y seguridad WPA2/WPA3 Personal, o 802.1X (RADIUS/SCEP) para empresa",
+      "en": "Set the SSID and WPA2/WPA3 Personal security, or 802.1X (RADIUS/SCEP) for enterprise"
      },
      {
       "es": "Distribuir via scope a grupos de dispositivos",
@@ -2402,7 +2402,7 @@
     "platforms": [
      "macos"
     ],
-    "risk": "low",
+    "risk": "high",
     "q": {
      "es": "¿JAMF: Cómo hacer wipe/erase de dispositivo remotamente?",
      "en": "JAMF: How to wipe/erase a device remotely?"
@@ -2455,8 +2455,8 @@
       "en": "Confirm Jamf Pro URL is accessible: curl -I https://yourjamf.jamfcloud.com"
      },
      {
-      "es": "Revisar MDMDiagnostics: log show --predicate \"subsystem == \"com.apple.MDM\"\" --last 1h",
-      "en": "Check MDMDiagnostics: log show --predicate \"subsystem == \"com.apple.MDM\"\" --last 1h"
+      "es": "Revisar MDM: log show --predicate 'subsystem == \"com.apple.MDM\"' --last 1h",
+      "en": "Check MDM: log show --predicate 'subsystem == \"com.apple.MDM\"' --last 1h"
      },
      {
       "es": "Si persiste: unmanage via Jamf Pro → re-enroll con sudo jamf enroll",
@@ -2532,8 +2532,8 @@
       "en": "Debian/Ubuntu: sudo apt update && sudo apt install <package>"
      },
      {
-      "es": "RHEL/CentOS: sudo yum install <paquete>",
-      "en": "RHEL/CentOS: sudo yum install <package>"
+      "es": "RHEL/Rocky/Alma/CentOS Stream: sudo yum install <paquete>",
+      "en": "RHEL/Rocky/Alma/CentOS Stream: sudo yum install <package>"
      },
      {
       "es": "Verificar PATH: echo $PATH — el binario debe estar en uno de esos directorios",
@@ -2816,8 +2816,8 @@
       "en": "Debian/Ubuntu: sudo apt update && sudo apt upgrade (or apt dist-upgrade)"
      },
      {
-      "es": "RHEL/CentOS: sudo yum update (o dnf upgrade)",
-      "en": "RHEL/CentOS: sudo yum update (or dnf upgrade)"
+      "es": "RHEL/Rocky/Alma/CentOS Stream: sudo yum update (o dnf upgrade)",
+      "en": "RHEL/Rocky/Alma/CentOS Stream: sudo yum update (or dnf upgrade)"
      },
      {
       "es": "Ver solo actualizaciones de seguridad: sudo apt list --upgradable 2>/dev/null | grep -i security",
